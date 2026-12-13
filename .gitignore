@@ -15,3 +15,15 @@ data/chroma/*
 
 # Node
 node_modules/
+
+# Local-only files (kept on disk, not in the repo)
+AI_as_a_Service_Presentation.pptx
+demo_kit/
+demo_kit.zip
+docker/
+eval/
+try_it.py
+BUILD_STEPS.md
+PROGRESS_REPORT.md
+PROJECT_OUTLINE.md
+HOW_TO_RUN.md
