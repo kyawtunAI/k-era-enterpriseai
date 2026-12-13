@@ -1262,10 +1262,11 @@
       if (!(window.google && google.accounts && google.accounts.id)) {
         return setTimeout(renderGoogleButtons, 200);   // wait for the Google script to load
       }
-      google.accounts.id.initialize({ client_id: _gClientId, callback: onGoogleCredential });
+      google.accounts.id.initialize({ client_id: _gClientId, callback: onGoogleCredential, auto_select: false });
+      google.accounts.id.disableAutoSelect();   // don't silently reuse the previous person's Google account
       [["gbtnLogin","signin_with"], ["gbtnRegister","signup_with"], ["gbtnInvite","continue_with"]].forEach(([id, text]) => {
         const el = $(id);
-        if (el) { el.innerHTML = ""; google.accounts.id.renderButton(el, { theme:"filled_black", size:"large", shape:"pill", width:300, text }); }
+        if (el) { el.innerHTML = ""; google.accounts.id.renderButton(el, { theme:"outline", size:"large", shape:"pill", width:300, text }); }
       });
     }
     async function onGoogleCredential(resp) {
@@ -1283,7 +1284,9 @@
         } else {
           d = await api("/auth/google/login", { method:"POST", body:{ id_token: idt }});
         }
-        setToken(d.token); await start();
+        setToken(d.token);
+        if (location.search) history.replaceState({}, "", "/");   // drop ?invite= so refresh stays logged in
+        await start();
       } catch(e) {
         const h = authMode === "register" ? "regHint" : authMode === "invite" ? "invHint" : "loginHint";
         setHint(h, e.message, "err");
@@ -1295,7 +1298,11 @@
         $("invWho").className="hint"; $("invWho").textContent = `Invite for ${d.email} to join "${d.company_name}" as ${d.role}.`; }
       catch(e){ $("invWho").className="hint err"; $("invWho").textContent=e.message; }
     }
-    function doLogout(){ if(_msgTimer) clearInterval(_msgTimer); clearToken(); me = null; location.href = "/"; }
+    function doLogout(){
+      if(_msgTimer) clearInterval(_msgTimer);
+      try { if (window.google && google.accounts && google.accounts.id) google.accounts.id.disableAutoSelect(); } catch {}
+      clearToken(); me = null; location.href = "/";
+    }
 
     // ---------- app shell ----------
     const SECTION_TITLES = { assistant:"Assistant", documents:"Documents", news:"Announcements", inbox:"Inbox", recruiting:"Recruiting", marketing:"Marketing", team:"Team", activity:"Activity" };
@@ -2171,9 +2178,12 @@
     (function init() {
       $("invToken").addEventListener("blur", previewInvite);
       loadGoogle();
+      // Already signed in? Go straight to the app — don't let a leftover ?invite= in the
+      // URL bounce a logged-in user back to the sign-in page on refresh.
+      if (token()) { start(); return; }
       const invite = new URLSearchParams(location.search).get("invite");
       if (invite) { showAuthView(); showTab("invite"); $("invToken").value = invite; previewInvite(); return; }
-      if (token()) start(); else showLanding();
+      showLanding();
     })();
   </script>
 </body>
