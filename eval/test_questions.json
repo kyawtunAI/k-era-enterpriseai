@@ -1,0 +1,12 @@
+[
+  { "question": "How many vacation days do I get?", "expect": "12", "should_know": true },
+  { "question": "Can I carry over unused vacation days, and how many?", "expect": "5", "should_know": true },
+  { "question": "How many paid sick days are there?", "expect": "8", "should_know": true },
+  { "question": "What are the working hours?", "expect": "17:00", "should_know": true },
+  { "question": "How do I reset my password?", "expect": "help.acme.com", "should_know": true },
+  { "question": "What is the meal limit per day when travelling?", "expect": "30", "should_know": true },
+  { "question": "What is the hotel limit per night?", "expect": "150", "should_know": true },
+  { "question": "Above what amount does an expense need manager approval?", "expect": "200", "should_know": true },
+  { "question": "What is the office dress code?", "expect": null, "should_know": false },
+  { "question": "How big is the annual bonus?", "expect": null, "should_know": false }
+]

@@ -1,0 +1,12 @@
+.git/
+.venv/
+venv/
+__pycache__/
+*.pyc
+.env
+data/raw/*
+data/chroma/*
+node_modules/
+demo_kit.zip
+*.pptx
+eval/

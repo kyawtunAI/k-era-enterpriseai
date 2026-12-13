@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Apply for a job · K-Era EnterpriseAI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --brand:#B45309; --brand-700:#92400E; --brand-50:#FDF4E3;
+      --grad:linear-gradient(135deg,#FBBF24 0%,#F59E0B 100%); --on-accent:#3B2A05;
+      --bg:#F6F7F9; --card:#FFFFFF; --border:#ECEEF3; --text:#0F1626; --muted:#6B7280;
+      --radius:16px; --shadow:0 1px 2px rgba(17,24,39,.04), 0 2px 8px rgba(17,24,39,.05);
+      --shadow-lg:0 12px 34px rgba(17,24,39,.10);
+    }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:var(--text);
+      font-family:'Inter', system-ui, -apple-system, Segoe UI, Roboto, sans-serif; font-size:14px; line-height:1.55; }
+    .topbar { background:#fff; border-bottom:1px solid var(--border); padding:14px 24px; display:flex; align-items:center; gap:12px; }
+    .logo { width:34px; height:34px; border-radius:10px; background:var(--grad); display:flex; align-items:center;
+      justify-content:center; color:var(--on-accent); font-weight:800; box-shadow:0 6px 14px rgba(245,158,11,.38); }
+    .brand-name { font-weight:800; letter-spacing:-.01em; }
+    .brand-sub { font-size:12px; color:var(--muted); }
+    .wrap { max-width:620px; margin:40px auto; padding:0 16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:var(--radius);
+      padding:28px; box-shadow:var(--shadow); animation:rise .4s cubic-bezier(.16,1,.3,1); }
+    @keyframes rise { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:none; } }
+    .eyebrow { display:inline-block; background:var(--brand-50); color:var(--brand-700); font-size:12px; font-weight:700;
+      border-radius:999px; padding:5px 12px; margin-bottom:12px; }
+    h2 { margin:0 0 6px; font-size:24px; letter-spacing:-.02em; }
+    .desc { color:var(--muted); white-space:pre-wrap; margin:10px 0 4px; padding:14px 16px; background:#F8F9FB;
+      border:1px solid var(--border); border-radius:12px; font-size:13.5px; line-height:1.6; }
+    .label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:18px 0 6px; }
+    input[type=text], input[type=email] { width:100%; padding:11px 14px; border:1px solid var(--border); border-radius:11px;
+      font:inherit; font-size:14px; background:#fff; transition:border-color .15s, box-shadow .15s; }
+    input:focus { outline:none; border-color:var(--brand); box-shadow:0 0 0 3px rgba(245,158,11,.15); }
+    .dropzone { border:2px dashed #EBD9B0; background:var(--brand-50); border-radius:12px; padding:22px 16px; text-align:center;
+      cursor:pointer; transition:border-color .15s, background .15s; margin-top:6px; }
+    .dropzone:hover { border-color:var(--brand); background:#FCEFD2; }
+    .dropzone svg { width:26px; height:26px; stroke-width:1.8; color:var(--brand); margin-bottom:6px; }
+    .dz-title { font-weight:700; font-size:13.5px; }
+    .dz-sub { font-size:12px; color:var(--muted); margin-top:4px; }
+    .dz-file { font-size:13px; font-weight:600; color:var(--brand-700); margin-top:8px; }
+    .btn { margin-top:20px; width:100%; background:var(--grad); color:var(--on-accent); border:0; padding:13px 18px;
+      border-radius:12px; font:inherit; font-weight:700; font-size:14.5px; cursor:pointer; box-shadow:0 8px 18px rgba(245,158,11,.35);
+      transition:transform .15s, box-shadow .15s; }
+    .btn:hover:not(:disabled) { transform:translateY(-1px); box-shadow:var(--shadow-lg); }
+    .btn:disabled { opacity:.65; cursor:default; }
+    .spinner { display:inline-block; width:14px; height:14px; border:2px solid rgba(59,42,5,.3); border-top-color:var(--on-accent);
+      border-radius:50%; animation:spin .7s linear infinite; margin-right:7px; vertical-align:-2px; }
+    @keyframes spin { to { transform:rotate(360deg); } }
+    .msg { margin-top:14px; font-size:13.5px; }
+    .err { color:#B3261E; }
+    .closed { display:inline-block; background:#FEF3C7; color:#92400E; border-radius:10px; padding:10px 14px; font-weight:600; font-size:13px; }
+    .success { text-align:center; padding:18px 10px; animation:rise .4s cubic-bezier(.16,1,.3,1); }
+    .success .check { width:58px; height:58px; border-radius:50%; background:var(--grad); display:flex; align-items:center;
+      justify-content:center; margin:0 auto 14px; box-shadow:0 8px 20px rgba(245,158,11,.4); }
+    .success .check svg { width:30px; height:30px; stroke:var(--on-accent); stroke-width:3; }
+    .success h3 { margin:0 0 6px; font-size:19px; }
+    .success p { color:var(--muted); margin:0; }
+    .footer-note { text-align:center; color:var(--muted); font-size:12px; margin-top:18px; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <span class="logo">KE</span>
+    <div><div class="brand-name">K-Era EnterpriseAI</div><div class="brand-sub">Careers · Job application</div></div>
+  </div>
+
+  <div class="wrap">
+    <div class="card" id="card">
+      <span class="eyebrow">We're hiring</span>
+      <h2 id="title">Loading…</h2>
+      <div class="desc" id="desc"></div>
+
+      <div id="form" hidden>
+        <label class="label">Your full name</label>
+        <input id="name" type="text" placeholder="Jane Doe" />
+        <label class="label">Your email</label>
+        <input id="email" type="email" placeholder="jane@email.com" />
+        <label class="label">Your CV / resume</label>
+        <input id="file" type="file" accept=".pdf,.docx,.txt,.md" hidden onchange="showFile()" />
+        <div class="dropzone" id="dropzone" onclick="document.getElementById('file').click()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4 M17 8l-5-5-5 5 M12 3v12" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <div class="dz-title">Click to upload your CV</div>
+          <div class="dz-sub">PDF, Word, or text — up to 5 MB</div>
+          <div class="dz-file" id="dzFile"></div>
+        </div>
+        <button class="btn" id="btn" onclick="submitApp()">Submit application</button>
+        <div class="msg" id="msg"></div>
+      </div>
+
+      <div id="closedBox" hidden><div class="closed">This role is no longer accepting applications.</div></div>
+      <div class="msg" id="loadMsg"></div>
+    </div>
+    <div class="footer-note">Your details are shared only with this company's hiring team.</div>
+  </div>
+
+  <script>
+    const code = location.pathname.split("/apply/")[1];
+    const $ = (id) => document.getElementById(id);
+
+    async function load() {
+      try {
+        const r = await fetch(`/apply/${code}/info`);
+        if (!r.ok) throw new Error((await r.json()).detail || "Invalid link");
+        const job = await r.json();
+        $("title").textContent = job.title;
+        $("desc").textContent = job.description;
+        if (job.is_open) $("form").hidden = false;
+        else $("closedBox").hidden = false;
+      } catch (e) {
+        $("title").textContent = "Application link not found";
+        $("desc").style.display = "none";
+        $("loadMsg").className = "msg err"; $("loadMsg").textContent = e.message;
+      }
+    }
+
+    function showFile() {
+      const f = $("file").files[0];
+      $("dzFile").textContent = f ? "📎 " + f.name : "";
+    }
+
+    async function submitApp() {
+      const name = $("name").value.trim(), email = $("email").value.trim(), fileInput = $("file");
+      const msg = $("msg"), btn = $("btn");
+      if (!name || !email || !fileInput.files.length) {
+        msg.className = "msg err"; msg.textContent = "Please fill in your name, email, and attach your CV.";
+        return;
+      }
+      const form = new FormData();
+      form.append("name", name); form.append("email", email); form.append("file", fileInput.files[0]);
+      btn.disabled = true; msg.className = "msg"; msg.textContent = "";
+      btn.innerHTML = '<span class="spinner"></span>Submitting…';
+      try {
+        const r = await fetch(`/apply/${code}`, { method: "POST", body: form });
+        if (!r.ok) throw new Error((await r.json()).detail || "Submit failed");
+        $("card").innerHTML = `<div class="success">
+          <div class="check"><svg viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <h3>Application received 🎉</h3>
+          <p>Thank you, ${name.replace(/[&<>]/g,"")}! The hiring team will review your CV and be in touch.</p>
+        </div>`;
+      } catch (e) {
+        msg.className = "msg err"; msg.textContent = e.message;
+        btn.disabled = false; btn.textContent = "Submit application";
+      }
+    }
+
+    load();
+  </script>
+</body>
+</html>

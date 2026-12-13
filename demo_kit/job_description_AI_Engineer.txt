@@ -1,0 +1,30 @@
+AI Engineer — NovaTech Solutions
+
+About the role:
+NovaTech Solutions builds enterprise AI assistants for its customers. We are hiring an AI
+Engineer to design and build LLM-powered applications, including Retrieval-Augmented
+Generation (RAG) pipelines and multi-agent systems, and to help deploy them to production.
+
+Responsibilities:
+- Build and improve RAG pipelines (chunking, embeddings, vector search).
+- Design multi-agent workflows (routing, tools, verification).
+- Write clean, tested Python services and APIs.
+- Deploy and monitor models and services in production.
+
+Required skills:
+- 3+ years of software or AI engineering experience.
+- Strong Python.
+- Machine Learning fundamentals.
+- Deep learning with PyTorch or TensorFlow.
+- Natural Language Processing (NLP) and experience working with LLMs (RAG, prompt
+  engineering).
+- SQL and relational databases.
+- Docker.
+
+Nice to have:
+- LangGraph or LangChain.
+- Vector databases (Chroma, pgvector).
+- Cloud experience (AWS or GCP).
+- CI/CD pipelines.
+
+Location: Hybrid (up to 3 remote days per week after probation).

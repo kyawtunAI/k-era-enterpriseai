@@ -1,0 +1,2134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>K-Era EnterpriseAI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --brand:#B45309; --brand-700:#92400E; --brand-50:#FDF4E3;
+      --grad:linear-gradient(135deg,#FBBF24 0%,#F59E0B 100%); --on-accent:#3B2A05;
+      --sidebar-txt:#8A91A6;
+      --bg:#F6F7F9; --card:#FFFFFF; --border:#ECEEF3; --text:#0F1626; --muted:#6B7280;
+      --ok-bg:#DCFCE7; --ok-tx:#166534; --warn-bg:#FEF3C7; --warn-tx:#92400E;
+      --red:#E5484D; --red-700:#C93C41; --red-bg:#FEE4E2; --red-tx:#B42318;
+      --radius:16px;
+      --shadow:0 1px 2px rgba(17,24,39,.04), 0 2px 8px rgba(17,24,39,.05);
+      --shadow-lg:0 12px 34px rgba(17,24,39,.10);
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html, body { height: 100%; }
+    body { margin:0; background:var(--bg); color:var(--text);
+      font-family:'Inter', system-ui, -apple-system, Segoe UI, Roboto, sans-serif; font-size:14px; line-height:1.55;
+      -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale; }
+    h1,h2,h3 { margin:0; font-weight:700; letter-spacing:-.02em; }
+    a { color:inherit; text-decoration:none; }
+    ::-webkit-scrollbar { width:10px; height:10px; }
+    ::-webkit-scrollbar-thumb { background:#D7DCE6; border-radius:10px; border:2px solid var(--bg); }
+    ::-webkit-scrollbar-thumb:hover { background:#C4CBD8; }
+
+    /* ---------- buttons ---------- */
+    .btn { background:var(--grad); color:var(--on-accent); border:0; padding:11px 18px; border-radius:11px;
+      font:inherit; font-weight:600; letter-spacing:.01em; cursor:pointer;
+      transition:transform .12s ease, box-shadow .2s ease; box-shadow:0 6px 16px rgba(245,158,11,.28); }
+    .btn:hover { transform:translateY(-1px); box-shadow:0 10px 22px rgba(245,158,11,.38); }
+    .btn:active { transform:translateY(0); box-shadow:0 4px 12px rgba(245,158,11,.3); }
+    .btn:disabled { opacity:.55; cursor:default; box-shadow:none; transform:none; }
+    .btn-sec { background:#fff; color:var(--text); border:1px solid var(--border); padding:10px 16px;
+      border-radius:11px; font:inherit; font-weight:600; cursor:pointer; transition:background .15s, border-color .15s; }
+    .btn-sec:hover { background:#F7F8FA; border-color:#DDE1EA; }
+    .ghost { background:#fff; color:var(--brand); border:1px solid var(--border); padding:6px 13px;
+      border-radius:999px; font:inherit; font-size:12px; font-weight:600; cursor:pointer; transition:background .15s, border-color .15s; }
+    .ghost:hover { background:var(--brand-50); border-color:#F2DBA8; }
+    button.danger { background:var(--red); color:#fff; border:0; padding:11px 18px; border-radius:11px; font:inherit; font-weight:600; cursor:pointer; transition:background .15s, box-shadow .2s; box-shadow:0 6px 16px rgba(229,72,77,.25); }
+    button.danger:hover { background:var(--red-700); box-shadow:0 10px 22px rgba(229,72,77,.3); }
+
+    /* ---------- inputs ---------- */
+    .input, input[type=text], input[type=email], input[type=password], textarea, select {
+      width:100%; padding:11px 13px; border:1px solid #E3E7EF; border-radius:11px; font:inherit; font-size:14px;
+      background:#fff; color:var(--text); transition:border-color .15s, box-shadow .15s; }
+    textarea { resize:vertical; min-height:90px; line-height:1.5; }
+    .input:focus, input:focus, textarea:focus, select:focus { outline:none; border-color:var(--brand);
+      box-shadow:0 0 0 3px rgba(245,158,11,.18); }
+    .label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:16px 0 6px; letter-spacing:.01em; }
+    .hint { font-size:12.5px; color:var(--muted); margin-top:10px; min-height:16px; }
+    .hint.err, .err { color:var(--red); }
+
+    /* ---------- cards ---------- */
+    .card { background:var(--card); border:1px solid var(--border); border-radius:var(--radius);
+      padding:24px; box-shadow:var(--shadow); margin-bottom:20px; }
+    .card-title { font-size:16px; font-weight:700; letter-spacing:-.01em; display:flex; align-items:center; gap:10px; }
+    .card-sub { color:var(--muted); font-size:13px; margin:6px 0 18px; }
+    .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+    @media (max-width:900px){ .grid-2 { grid-template-columns:1fr; } }
+
+    /* ---------- lists ---------- */
+    ul.list { list-style:none; padding:0; margin:0; }
+    ul.list li { padding:12px 2px; border-bottom:1px solid var(--border); display:flex;
+      justify-content:space-between; align-items:flex-start; gap:12px; font-size:13.5px; }
+    ul.list li:last-child { border-bottom:0; }
+    .muted-sm { font-size:12.5px; color:var(--muted); }
+
+    /* ---------- tags ---------- */
+    .tag { font-size:11px; font-weight:600; padding:3px 9px; border-radius:20px; white-space:nowrap; }
+    .tag.ready, .tag.admin { background:var(--ok-bg); color:var(--ok-tx); }
+    .tag.processing, .tag.employee, .tag.staff { background:var(--warn-bg); color:var(--warn-tx); }
+    .tag.hr { background:#DBEAFE; color:#1E40AF; }
+    .tag.marketing { background:#F3E8FF; color:#7E22CE; }
+    .tag.failed { background:var(--red-bg); color:var(--red-tx); }
+    .role-sel { width:auto; padding:5px 8px; font-size:12px; font-weight:600; border-radius:8px; }
+    .score { font-weight:700; font-size:13px; min-width:34px; height:28px; padding:0 8px; border-radius:8px;
+      background:var(--brand-50); color:var(--brand-700); display:inline-flex; align-items:center; justify-content:center; }
+
+    /* ---------- app layout ---------- */
+    .app { display:grid; grid-template-columns:252px 1fr; min-height:100vh; }
+    .sidebar { background:#FFFFFF; color:#334155;
+      display:flex; flex-direction:column; padding:20px 16px; border-right:1px solid var(--border); }
+    .side-brand { display:flex; align-items:center; gap:10px; padding:6px 10px 22px; font-weight:800; font-size:15px; letter-spacing:-.01em; color:#0F1626; }
+    .side-brand .logo { width:32px; height:32px; border-radius:10px; background:var(--grad);
+      display:flex; align-items:center; justify-content:center; color:var(--on-accent); font-weight:800; box-shadow:0 6px 14px rgba(245,158,11,.38); }
+    .side-nav { display:flex; flex-direction:column; gap:4px; flex:1; }
+    .side-nav a { display:flex; align-items:center; gap:12px; padding:11px 13px; border-radius:11px;
+      color:#5B6475; font-weight:500; font-size:14px; cursor:pointer; transition:background .15s, color .15s; }
+    .side-nav a:hover { background:#F6F7F9; color:var(--text); }
+    .side-nav a.active { background:var(--grad); color:var(--on-accent); font-weight:600; box-shadow:0 8px 18px rgba(245,158,11,.4); }
+    .side-nav a svg { width:18px; height:18px; stroke-width:2; }
+    .side-user { border-top:1px solid var(--border); padding-top:14px; margin-top:8px; }
+    .u-company { color:#111322; font-weight:600; font-size:13.5px; }
+    .u-email { color:#6B7280; font-size:12px; margin:2px 0 8px; word-break:break-all; }
+    .role-badge { font-size:10.5px; font-weight:700; padding:2px 8px; border-radius:20px; background:var(--brand-50); color:var(--brand-700); text-transform:uppercase; letter-spacing:.03em; }
+    .side-user .logout { margin-top:12px; width:100%; background:transparent; color:#64748B;
+      border:1px solid var(--border); border-radius:9px; padding:8px; font:inherit; font-weight:500; cursor:pointer; }
+    .side-user .logout:hover { background:#F4F5FA; color:#111322; }
+
+    .content { padding:0; overflow:auto; }
+    .topbar { position:sticky; top:0; z-index:5; background:rgba(244,245,251,.82); backdrop-filter:blur(10px);
+      border-bottom:1px solid var(--border); }
+    .topbar-inner { max-width:1040px; margin:0 auto; padding:18px 32px; display:flex; align-items:center; justify-content:space-between; }
+    .topbar h1 { font-size:20px; font-weight:700; letter-spacing:-.02em; }
+    .company-badge { font-size:12.5px; color:var(--muted); background:#fff; border:1px solid var(--border);
+      padding:7px 14px; border-radius:999px; font-weight:600; box-shadow:var(--shadow); }
+    .panel-wrap { padding:30px 32px; max-width:1040px; margin:0 auto; }
+
+    /* ---------- chat ---------- */
+    .guide-list { list-style:none; padding:0; margin:0; }
+    .guide-list li { position:relative; padding:9px 0 9px 30px; font-size:13.5px; color:#374151; border-bottom:1px solid var(--border); }
+    .guide-list li:last-child { border-bottom:0; }
+    .guide-list li::before { content:"\2713"; position:absolute; left:0; top:9px; width:19px; height:19px; border-radius:50%;
+      background:var(--brand-50); color:var(--brand-700); font-size:11px; font-weight:700; display:flex; align-items:center; justify-content:center; }
+
+    /* ---------- landing ---------- */
+    .lv-nav { position:sticky; top:0; z-index:10; background:rgba(246,247,249,.85); backdrop-filter:blur(12px);
+      border-bottom:1px solid var(--border); }
+    .lv-nav-in { max-width:1080px; margin:0 auto; padding:16px 28px; display:flex; align-items:center; justify-content:space-between; }
+    .lv-logo { display:flex; align-items:center; gap:10px; font-weight:800; font-size:16px; letter-spacing:-.01em; }
+    .lv-logo .logo { width:32px; height:32px; border-radius:10px; background:var(--grad); color:var(--on-accent);
+      display:flex; align-items:center; justify-content:center; font-weight:800; box-shadow:0 6px 14px rgba(245,158,11,.38); }
+    .lv-nav-btns { display:flex; gap:10px; }
+    .lv-hero { max-width:900px; margin:0 auto; padding:80px 28px 60px; text-align:center; }
+    .lv-badge { display:inline-block; font-size:12px; font-weight:600; color:var(--brand-700); background:var(--brand-50);
+      border:1px solid #F3DCA8; padding:6px 14px; border-radius:999px; margin-bottom:22px; }
+    .lv-hero h1 { font-size:46px; line-height:1.08; letter-spacing:-.03em; font-weight:800; }
+    .lv-hero h1 .hl { background:var(--grad); -webkit-background-clip:text; background-clip:text; color:transparent; }
+    .lv-hero p { font-size:17px; color:var(--muted); max-width:620px; margin:20px auto 30px; line-height:1.6; }
+    .lv-cta { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
+    .lv-section { max-width:1080px; margin:0 auto; padding:30px 28px; }
+    .lv-section h2 { text-align:center; font-size:28px; letter-spacing:-.02em; margin-bottom:8px; }
+    .lv-section .lead { text-align:center; color:var(--muted); margin-bottom:34px; }
+    .lv-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
+    @media (max-width:820px){ .lv-grid { grid-template-columns:1fr; } .lv-hero h1 { font-size:34px; } }
+    .lv-feat { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:22px; box-shadow:var(--shadow); }
+    .lv-feat .ic { width:42px; height:42px; border-radius:12px; background:var(--brand-50); color:var(--brand-700);
+      display:flex; align-items:center; justify-content:center; margin-bottom:14px; }
+    .lv-feat .ic svg { width:22px; height:22px; stroke-width:2; }
+    .lv-feat h3 { font-size:16px; margin-bottom:6px; }
+    .lv-feat p { font-size:13.5px; color:var(--muted); line-height:1.55; margin:0; }
+    .lv-steps { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
+    @media (max-width:820px){ .lv-steps { grid-template-columns:1fr; } }
+    .lv-step { text-align:center; padding:10px; }
+    .lv-step .n { width:44px; height:44px; margin:0 auto 14px; border-radius:50%; background:var(--grad); color:var(--on-accent);
+      display:flex; align-items:center; justify-content:center; font-weight:800; font-size:18px; box-shadow:0 8px 18px rgba(245,158,11,.4); }
+    .lv-step h3 { font-size:15px; margin-bottom:6px; }
+    .lv-step p { font-size:13px; color:var(--muted); margin:0; }
+    .lv-final { max-width:1080px; margin:40px auto; padding:48px 28px; text-align:center;
+      background:linear-gradient(135deg,#1A1F2E,#0F1420); border-radius:24px; color:#fff; }
+    .lv-final h2 { color:#fff; font-size:28px; letter-spacing:-.02em; }
+    .lv-final p { color:#B9C0CF; margin:12px auto 26px; max-width:520px; }
+    .lv-footer { text-align:center; color:var(--muted); font-size:12.5px; padding:30px; }
+    .btn-lg { padding:13px 26px; font-size:15px; }
+
+    .answer-box { margin-top:16px; padding:18px; background:#F8FAFC; border:1px solid var(--border);
+      border-radius:10px; white-space:pre-wrap; font-size:14px; min-height:60px; }
+    .answer-box.streaming::after { content:"▋"; display:inline; margin-left:1px; color:var(--brand);
+      animation:caret 1s steps(1) infinite; }
+    @keyframes caret { 50% { opacity:0; } }
+    /* markdown output (marketing plans + answers) */
+    .md-out { font-size:14px; line-height:1.6; color:#374151; }
+    .md-out h1 { font-size:20px; margin:18px 0 8px; letter-spacing:-.01em; }
+    .md-out h2 { font-size:16px; margin:20px 0 8px; color:var(--text); padding-bottom:6px; border-bottom:1px solid var(--border); }
+    .md-out h3 { font-size:14.5px; margin:14px 0 6px; color:var(--text); }
+    .md-out ul { margin:6px 0 12px; padding-left:20px; }
+    .md-out li { margin:4px 0; }
+    .md-out p { margin:8px 0; }
+    .md-out strong { color:var(--text); font-weight:700; }
+    .md-out code { background:#F1F3F7; padding:1px 6px; border-radius:6px; font-size:12.5px; }
+    .md-out > *:first-child { margin-top:0; }
+    .md-out table { width:100%; border-collapse:collapse; margin:12px 0; font-size:13px; display:block; overflow-x:auto; }
+    .md-out th, .md-out td { border:1px solid var(--border); padding:8px 10px; text-align:left; vertical-align:top; }
+    .md-out th { background:#F6F7F9; font-weight:700; color:var(--text); white-space:nowrap; }
+    .md-out tbody tr:nth-child(even) { background:#FAFBFC; }
+    .sources { margin-top:10px; font-size:12.5px; color:var(--muted); }
+
+    .file-row { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+    .invite-link { font-size:12px; word-break:break-all; background:#F8FAFC; border:1px solid var(--border);
+      border-radius:9px; padding:12px; margin-top:12px; color:var(--text); }
+
+    /* ---------- auth ---------- */
+    .auth-wrap { min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px;
+      background:radial-gradient(1200px 600px at 8% -12%, #FEF3C7 0%, transparent 55%),
+                 radial-gradient(1000px 520px at 112% 112%, #FFF4D6 0%, transparent 55%), var(--bg); }
+    .auth-card { width:100%; max-width:440px; background:#fff; border:1px solid var(--border);
+      border-radius:20px; padding:34px; box-shadow:var(--shadow-lg); }
+    .auth-brand { display:flex; align-items:center; gap:12px; font-weight:800; font-size:18px; letter-spacing:-.01em; margin-bottom:6px; }
+    .auth-brand .logo { width:38px; height:38px; border-radius:12px; background:var(--grad); font-weight:800;
+      display:flex; align-items:center; justify-content:center; color:var(--on-accent); box-shadow:0 8px 18px rgba(245,158,11,.4); }
+    .auth-tagline { color:var(--muted); font-size:13px; margin-bottom:24px; }
+    .tabs { display:flex; gap:5px; background:#F1F3F7; padding:5px; border-radius:12px; margin-bottom:22px; }
+    .tabs button { flex:1; background:transparent; border:0; padding:9px; border-radius:9px; font:inherit;
+      font-weight:600; font-size:12.5px; color:var(--muted); cursor:pointer; transition:all .15s; }
+    .tabs button.active { background:#fff; color:var(--text); box-shadow:0 1px 3px rgba(0,0,0,.1); }
+
+    /* ---------- modal + toast ---------- */
+    .feed { max-width:600px; margin:0 auto; }
+    .post { background:var(--card); border:1px solid var(--border); border-radius:16px; box-shadow:var(--shadow);
+      margin-bottom:14px; overflow:hidden; transition:box-shadow .2s ease, transform .2s ease; }
+    .post:hover { box-shadow:var(--shadow-lg); }
+    .post-actions { display:flex; gap:6px; }
+    .post-head { display:flex; align-items:center; gap:8px; padding:8px 14px 4px; }
+    .avatar { width:26px; height:26px; border-radius:50%; background:var(--grad); color:var(--on-accent);
+      display:flex; align-items:center; justify-content:center; font-weight:700; font-size:10.5px; flex-shrink:0; }
+    .post-who { flex:1; min-width:0; }
+    .post-name { font-weight:600; font-size:12.5px; line-height:1.25; }
+    .post-meta { font-size:10.5px; color:var(--muted); line-height:1.25; }
+    .post-content { padding:0 12px 8px; }
+    .post-title { font-weight:600; font-size:13.5px; margin-bottom:1px; }
+    .post-body { font-size:12.5px; white-space:pre-wrap; color:#374151; line-height:1.4; cursor:pointer;
+      display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+    .post-body.expanded { -webkit-line-clamp:unset; overflow:visible; }
+    .composer { background:var(--card); border:1px solid var(--border); border-radius:16px; box-shadow:var(--shadow); padding:14px 16px; margin-bottom:16px; }
+    .composer .avatar { width:40px; height:40px; font-size:14px; }
+    .composer-top { display:flex; align-items:center; gap:10px; }
+    .composer-pill { flex:1; background:#F0F2F5; border-radius:999px; padding:11px 16px; color:var(--muted); font-size:14px; cursor:pointer; transition:background .15s; }
+    .composer-pill:hover { background:#E8EAEE; }
+    .composer-name { font-weight:600; font-size:13.5px; color:var(--text); }
+    .composer-title { border:0 !important; box-shadow:none !important; padding:12px 2px 2px; font-size:16px; font-weight:600; }
+    .composer-body { border:0 !important; box-shadow:none !important; padding:4px 2px; min-height:64px; font-size:15px; }
+    .composer-preview { position:relative; margin:8px 0; }
+    .composer-preview img { width:100%; max-height:280px; object-fit:cover; border-radius:12px; border:1px solid var(--border); display:block; }
+    .preview-remove { position:absolute; top:8px; right:8px; width:30px; height:30px; border-radius:50%; border:0; background:rgba(0,0,0,.55); color:#fff; font-size:18px; line-height:1; cursor:pointer; }
+    .preview-remove:hover { background:rgba(0,0,0,.72); }
+    .composer-bar { border:1px solid var(--border); border-radius:12px; padding:9px 12px; display:flex; align-items:center; justify-content:space-between; margin:10px 0; }
+    .composer-bar .lbl { font-size:13px; font-weight:600; color:var(--muted); }
+    .attach-btn { display:flex; align-items:center; gap:8px; background:#fff; border:1px solid var(--border); border-radius:10px; padding:7px 13px; font:inherit; font-size:13px; font-weight:600; color:#15803D; cursor:pointer; transition:background .15s; }
+    .attach-btn svg { width:18px; height:18px; color:#22C55E; stroke-width:2; }
+    .attach-btn:hover { background:#F7F8FA; }
+    .composer-actions { display:flex; justify-content:flex-end; gap:10px; }
+    .post-photo { width:100%; height:400px; object-fit:contain; background:#f1f2f6; display:block; border-top:1px solid var(--border); }
+    /* ---------- inbox ---------- */
+    .nav-badge { display:inline-flex; align-items:center; justify-content:center; min-width:18px; height:18px; padding:0 5px; margin-left:6px; border-radius:999px; background:#EF4444; color:#fff; font-size:11px; font-weight:700; vertical-align:middle; }
+    .subtabs button .nav-badge { margin-left:5px; }
+    .subtabs { display:flex; gap:6px; background:#EEF0F4; padding:5px; border-radius:12px; margin-bottom:20px; max-width:380px; }
+    .subtabs button { flex:1; background:transparent; border:0; padding:9px; border-radius:9px; font:inherit; font-weight:600; font-size:13px; color:var(--muted); cursor:pointer; transition:all .15s; }
+    .subtabs button.active { background:#fff; color:var(--text); box-shadow:var(--shadow); }
+    .msg-grid { display:grid; grid-template-columns:280px 1fr 260px; gap:18px; align-items:start; }
+    @media(max-width:1100px){ .msg-grid { grid-template-columns:260px 1fr; } .msg-grid .profile-col { display:none; } }
+    @media(max-width:820px){ .msg-grid { grid-template-columns:1fr; } }
+    .contact { cursor:pointer; border-radius:9px; padding-left:8px !important; padding-right:8px !important; }
+    .contact:hover { background:#F6F7F9; }
+    .contact.active { background:var(--brand-50); }
+    /* conversation list rows */
+    .conv-search { position:relative; margin-bottom:10px; }
+    .conv-search input { width:100%; }
+    .pill-row { display:flex; gap:7px; margin-bottom:8px; }
+    .pill { border:1px solid var(--border); background:#fff; border-radius:999px; padding:4px 12px; font:inherit; font-size:12px;
+      font-weight:600; color:var(--muted); cursor:pointer; transition:all .15s; }
+    .pill.sel { background:var(--brand-50); color:var(--brand-700); border-color:#F2DBA8; }
+    .conv-list { list-style:none; margin:0; padding:0; max-height:460px; overflow:auto; }
+    .conv { display:flex; gap:11px; align-items:center; padding:10px 9px; border-radius:11px; cursor:pointer; transition:background .12s;
+      border-left:3px solid transparent; }
+    .conv:hover { background:#F7F8FA; }
+    .conv.active { background:var(--brand-50); border-left-color:var(--brand); }
+    .ava { width:38px; height:38px; border-radius:50%; background:var(--grad); color:var(--on-accent); flex-shrink:0;
+      display:flex; align-items:center; justify-content:center; font-weight:700; font-size:13px; position:relative; }
+    .ava.lg { width:52px; height:52px; font-size:17px; }
+    .ava .dot { position:absolute; right:-1px; bottom:-1px; width:11px; height:11px; border-radius:50%; background:#22C55E; border:2px solid #fff; }
+    .conv-mid { flex:1; min-width:0; }
+    .conv-name { font-weight:600; font-size:13px; color:var(--text); display:flex; align-items:center; gap:6px; }
+    .conv-prev { font-size:12px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:2px; }
+    .conv-end { display:flex; flex-direction:column; align-items:flex-end; gap:5px; flex-shrink:0; }
+    /* chat header */
+    .chat-head { display:flex; align-items:center; gap:12px; padding-bottom:14px; border-bottom:1px solid var(--border); margin-bottom:6px; }
+    .chat-head .ch-name { font-weight:700; font-size:15px; color:var(--text); }
+    .chat-head .ch-sub { font-size:12px; color:var(--muted); margin-top:2px; display:flex; align-items:center; gap:6px; }
+    .online-dot { width:8px; height:8px; border-radius:50%; background:#22C55E; display:inline-block; }
+    .day-divider { text-align:center; margin:6px 0; }
+    .day-divider span { font-size:11px; font-weight:600; color:var(--muted); background:#F0F2F5; padding:3px 12px; border-radius:999px; }
+    /* profile panel */
+    .profile-card { text-align:center; }
+    .profile-card .ava { margin:0 auto 12px; }
+    .profile-card .p-name { font-weight:700; font-size:15px; color:var(--text); }
+    .profile-card .p-email { font-size:12.5px; color:var(--muted); margin-top:2px; }
+    .profile-card .p-role { display:inline-block; margin-top:8px; }
+    .p-meta { text-align:left; margin-top:16px; display:flex; flex-direction:column; gap:10px; }
+    .p-meta .p-row { display:flex; align-items:center; gap:9px; font-size:12.5px; color:var(--text); }
+    .p-meta .p-row svg { width:15px; height:15px; stroke-width:2; color:var(--brand); flex-shrink:0; }
+    .p-link { display:block; font-size:12.5px; color:var(--brand-700); font-weight:600; cursor:pointer; margin-top:8px; text-decoration:none; }
+    .p-link:hover { text-decoration:underline; }
+    .thread-box { height:420px; overflow:auto; display:flex; flex-direction:column; gap:8px; padding:6px 2px; }
+
+    /* ===== AI chat (ChatGPT-style) ===== */
+    .ai-chat { display:flex; flex-direction:column; height:560px; }
+    .ai-thread { flex:1; overflow-y:auto; padding:6px 4px 4px; display:flex; flex-direction:column; gap:18px; }
+    .ai-empty { margin:auto; text-align:center; color:var(--muted); font-size:13.5px; max-width:360px; }
+    .ai-empty svg { width:34px; height:34px; stroke-width:1.7; color:var(--brand); margin-bottom:10px; }
+    .ai-msg { display:flex; gap:12px; animation:fadeInUp .3s cubic-bezier(.16,1,.3,1); }
+    .ai-msg.user { flex-direction:row-reverse; }
+    .ai-ava-s { width:32px; height:32px; border-radius:9px; flex-shrink:0; display:flex; align-items:center; justify-content:center; }
+    .ai-ava-s.ai { background:var(--grad); color:var(--on-accent); }
+    .ai-ava-s.ai svg { width:17px; height:17px; stroke-width:2; }
+    .ai-ava-s.user { background:#EEF0F4; color:var(--muted); font-weight:700; font-size:12px; }
+    .ai-body { max-width:80%; }
+    .ai-msg.user .ai-body { background:var(--brand-50); border:1px solid #F2DBA8; border-radius:14px 14px 4px 14px; padding:11px 14px;
+      font-size:13.5px; color:var(--text); line-height:1.5; }
+    .ai-msg.ai .ai-body { background:#F8F9FB; border:1px solid var(--border); border-radius:14px 14px 14px 4px; padding:4px 16px; }
+    .ai-msg.ai .ai-body.md-out { font-size:13.5px; }
+    .ai-composer { border:1px solid var(--border); border-radius:14px; padding:10px 12px; margin-top:14px; background:#fff;
+      box-shadow:var(--shadow); transition:border-color .15s; }
+    .ai-composer:focus-within { border-color:var(--brand); }
+    .ai-composer textarea { width:100%; border:0; outline:0; resize:none; font:inherit; font-size:14px; background:transparent;
+      min-height:24px; max-height:140px; color:var(--text); }
+    .ai-composer-bar { display:flex; align-items:center; justify-content:space-between; margin-top:8px; }
+    .ai-composer-bar .meta { font-size:11.5px; color:var(--muted); display:flex; align-items:center; gap:6px; }
+    .ai-composer-bar .meta .chip { background:var(--brand-50); color:var(--brand-700); border-radius:999px; padding:3px 10px; font-weight:600; }
+    .ans-meta { font-size:11.5px; color:var(--muted); margin:6px 0 10px; padding-top:8px; border-top:1px dashed var(--border); }
+
+    /* ===== News: feed + sidebar ===== */
+    .news-grid { display:grid; grid-template-columns:1fr 310px; gap:24px; align-items:start; max-width:1120px; }
+    @media(max-width:980px){ .news-grid { grid-template-columns:1fr; } .news-side { display:none; } }
+    .news-grid .feed { max-width:none; margin:0; }
+    .news-side { display:flex; flex-direction:column; gap:18px; position:sticky; top:12px; }
+    .side-card { background:var(--card); border:1px solid var(--border); border-radius:14px; box-shadow:var(--shadow); padding:16px 18px; }
+    .side-card h3 { margin:0 0 12px; font-size:14px; font-weight:700; color:var(--text); }
+    .side-item { display:flex; gap:10px; padding:9px 0; border-bottom:1px solid var(--border); }
+    .side-item:last-child { border-bottom:0; padding-bottom:0; }
+    .side-item .si-ic { width:20px; flex-shrink:0; text-align:center; }
+    .side-item .si-title { font-size:13px; font-weight:600; color:var(--text); }
+    .side-item .si-sub { font-size:12px; color:var(--muted); margin-top:2px; }
+    .tag-cloud { display:flex; flex-wrap:wrap; gap:8px; }
+    .tag-chip { background:var(--brand-50); color:var(--brand-700); border-radius:999px; padding:5px 12px; font-size:12px; font-weight:600; }
+
+    /* ===== Recruitment job cards ===== */
+    .job-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:18px; }
+    @media(max-width:900px){ .job-grid { grid-template-columns:1fr; } }
+    .job-card { background:var(--card); border:1px solid var(--border); border-radius:16px; box-shadow:var(--shadow); padding:20px;
+      display:flex; flex-direction:column; transition:transform .25s cubic-bezier(.16,1,.3,1), box-shadow .25s; }
+    .job-card:hover { transform:translateY(-3px); box-shadow:var(--shadow-lg); }
+    .job-top { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px; }
+    .job-cat { background:#EEF0F4; color:#475569; border-radius:999px; padding:4px 11px; font-size:12px; font-weight:600; }
+    .match-badge { display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:700; color:#15803D; white-space:nowrap; }
+    .match-badge svg { width:14px; height:14px; stroke-width:2; }
+    .job-title { font-size:17px; font-weight:700; color:var(--text); letter-spacing:-.01em; }
+    .job-desc { font-size:13px; color:var(--muted); line-height:1.55; margin-top:8px;
+      display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+    .job-foot { display:flex; justify-content:space-between; align-items:center; margin-top:16px; gap:10px; }
+    .job-count { font-size:13.5px; font-weight:700; color:var(--text); }
+    .job-link { font-size:13px; font-weight:600; color:var(--brand-700); cursor:pointer; background:none; border:0; font-family:inherit; padding:0; }
+    .job-link:hover { text-decoration:underline; }
+    .funnel { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:14px; }
+    .funnel-cell { background:#F8F9FB; border:1px solid var(--border); border-radius:9px; padding:8px 6px; text-align:center; }
+    .funnel-cell .f-n { font-size:16px; font-weight:800; color:var(--text); }
+    .funnel-cell .f-l { font-size:10px; color:var(--muted); font-weight:600; text-transform:uppercase; letter-spacing:.03em; margin-top:1px; }
+    .funnel-cell.interview .f-n { color:var(--brand-700); }
+    .funnel-cell.offer .f-n { color:#15803D; }
+    .bubble { max-width:76%; padding:9px 13px; border-radius:16px; font-size:13.5px; line-height:1.4; white-space:pre-wrap; word-break:break-word; }
+    .bubble.me { align-self:flex-end; background:var(--grad); color:var(--on-accent); border-bottom-right-radius:5px; }
+    .bubble.them { align-self:flex-start; background:#F0F2F5; color:var(--text); border-bottom-left-radius:5px; }
+    .msg-compose { display:flex; gap:8px; margin-top:12px; }
+    .event-item { padding:14px 0; border-bottom:1px solid var(--border); }
+    .event-item:last-child { border-bottom:0; }
+    .vote-row { display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; align-items:center; }
+    .vote-btn { border:1px solid var(--border); background:#fff; border-radius:999px; padding:6px 14px; font:inherit; font-size:12.5px; font-weight:600; color:var(--text); cursor:pointer; transition:all .15s; }
+    .vote-btn:hover { background:#F6F7F9; }
+    .vote-btn.sel { background:var(--grad); color:var(--on-accent); border-color:transparent; }
+    .overlay { position:fixed; inset:0; background:rgba(15,23,42,.45); backdrop-filter:blur(3px);
+      align-items:center; justify-content:center; z-index:50; padding:20px; }
+    .overlay:not([hidden]) { display:flex; animation:fadeIn .18s ease; }
+    #modalOverlay { z-index:70; }   /* confirm dialog always sits above other modals */
+    .modal { background:#fff; border-radius:18px; padding:26px; max-width:410px; width:90%; box-shadow:0 24px 70px rgba(15,23,42,.3);
+      animation:modalPop .32s cubic-bezier(.16,1,.3,1) both; }
+    @keyframes modalPop { from { opacity:0; transform:translateY(10px) scale(.97); } to { opacity:1; transform:translateY(0) scale(1); } }
+    .modal h3 { font-size:17px; margin-bottom:8px; }
+    .modal p { margin:0 0 22px; font-size:14px; color:var(--muted); }
+    .modal-actions { display:flex; justify-content:flex-end; gap:10px; }
+    /* form modal (create dialogs) */
+    .modal-form { max-width:560px; width:94%; padding:26px 28px; max-height:88vh; overflow:auto; }
+    .modal-head { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom:20px; }
+    .modal-head h3 { font-size:19px; margin:0; }
+    .modal-sub { margin:5px 0 0; font-size:13px; color:var(--muted); }
+    .modal-x { background:#F1F3F7; border:0; width:32px; height:32px; border-radius:9px; font-size:18px; line-height:1;
+      color:var(--muted); cursor:pointer; flex-shrink:0; transition:background .15s, color .15s; }
+    .modal-x:hover { background:#E6E9EF; color:var(--text); }
+    .modal-foot { display:flex; justify-content:flex-end; gap:10px; margin-top:24px; padding-top:18px; border-top:1px solid var(--border); }
+    .modal-form .label:first-child, .modal-form .form-grid:first-child .label { margin-top:0; }
+    .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:6px 16px; }
+    @media (max-width:560px){ .form-grid { grid-template-columns:1fr; } }
+    .req { color:var(--red); }
+    /* section header with a primary action on the right */
+    .section-head { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:18px; }
+    .section-head .sh-title { font-size:16px; font-weight:700; letter-spacing:-.01em; }
+    .section-head .sh-sub { font-size:13px; color:var(--muted); margin-top:2px; }
+    .btn .plus { font-weight:700; margin-right:6px; }
+
+    /* ===== reference-style dashboard components ===== */
+    .topbar-sub { font-size:13px; color:var(--muted); margin-top:2px; }
+    /* stat tiles */
+    .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:22px; }
+    @media (max-width:900px){ .stats { grid-template-columns:repeat(2,1fr); } }
+    @media (max-width:520px){ .stats { grid-template-columns:1fr; } }
+    .stat { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:18px 18px 16px; box-shadow:var(--shadow);
+      transition:transform .25s cubic-bezier(.16,1,.3,1), box-shadow .25s; }
+    .stat:hover { transform:translateY(-3px); box-shadow:var(--shadow-lg); }
+    .stat .s-label { display:flex; align-items:center; gap:7px; font-size:12.5px; color:var(--muted); font-weight:600; }
+    .stat .s-label svg { width:15px; height:15px; stroke-width:2; color:var(--brand); }
+    .stat .s-val { font-size:26px; font-weight:800; letter-spacing:-.02em; margin-top:8px; color:var(--text); }
+    .stat .s-sub { font-size:12px; color:var(--muted); margin-top:3px; }
+    .stat .s-sub.up { color:#15803D; }
+    .s-bar { height:6px; border-radius:999px; background:#EEF0F4; margin-top:10px; overflow:hidden; }
+    .s-bar > span { display:block; height:100%; background:var(--grad); border-radius:999px; }
+    /* data table */
+    .dtable { width:100%; border-collapse:collapse; font-size:13.5px; }
+    .dtable th { text-align:left; font-size:11.5px; font-weight:700; text-transform:uppercase; letter-spacing:.04em;
+      color:var(--muted); padding:10px 12px; border-bottom:1px solid var(--border); }
+    .dtable td { padding:12px; border-bottom:1px solid var(--border); vertical-align:middle; }
+    .dtable tbody tr { transition:background .12s; }
+    .dtable tbody tr:hover { background:#FAFBFC; }
+    .dtable tbody tr:last-child td { border-bottom:0; }
+    .dtable .t-main { font-weight:600; color:var(--text); display:flex; align-items:center; gap:10px; }
+    .dtable .t-ic { width:30px; height:30px; border-radius:8px; background:var(--brand-50); color:var(--brand-700);
+      display:flex; align-items:center; justify-content:center; flex-shrink:0; font-size:12px; font-weight:700; }
+    .table-card { padding:8px 10px; }
+    .table-wrap { overflow-x:auto; }
+    /* dropzone */
+    .dropzone { border:2px dashed #EBD9B0; background:var(--brand-50); border-radius:14px; padding:30px 20px; text-align:center;
+      cursor:pointer; transition:border-color .15s, background .15s; }
+    .dropzone:hover, .dropzone.drag { border-color:var(--brand); background:#FCEFD2; }
+    .dropzone .dz-title { font-weight:700; font-size:14.5px; color:var(--text); }
+    .dropzone .dz-sub { font-size:12.5px; color:var(--muted); margin-top:5px; }
+    .dropzone svg { width:30px; height:30px; stroke-width:1.8; color:var(--brand); margin-bottom:8px; }
+    /* assistant starter cards */
+    .starter-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-bottom:20px; }
+    @media (max-width:820px){ .starter-grid { grid-template-columns:1fr; } }
+    .starter { text-align:left; background:var(--card); border:1px solid var(--border); border-radius:14px; padding:16px; cursor:pointer;
+      box-shadow:var(--shadow); transition:transform .2s cubic-bezier(.16,1,.3,1), box-shadow .2s, border-color .2s; font:inherit; }
+    .starter:hover { transform:translateY(-3px); box-shadow:var(--shadow-lg); border-color:#F2DBA8; }
+    .starter .st-head { display:flex; align-items:center; gap:8px; font-weight:700; font-size:13.5px; color:var(--text); }
+    .starter .st-head svg { width:16px; height:16px; stroke-width:2; color:var(--brand); }
+    .starter .st-q { font-size:12.5px; color:var(--muted); margin-top:7px; line-height:1.5; }
+    .assist-grid { display:grid; grid-template-columns:1fr 300px; gap:20px; align-items:start; }
+    @media (max-width:980px){ .assist-grid { grid-template-columns:1fr; } }
+    .toast { position:fixed; bottom:26px; left:50%; background:#14182B;
+      color:#fff; padding:13px 20px; border-radius:11px; font-size:13.5px; z-index:60; box-shadow:0 10px 30px rgba(0,0,0,.3); max-width:90%;
+      animation:toastIn .35s cubic-bezier(.16,1,.3,1) both; }
+
+    /* ======================================================
+       MOTION & POLISH LAYER  (animations + micro-interactions)
+       ====================================================== */
+    html { scroll-behavior:smooth; }
+
+    @keyframes fadeInUp { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:translateY(0); } }
+    @keyframes fadeIn   { from { opacity:0; } to { opacity:1; } }
+    @keyframes scaleIn  { from { opacity:0; transform:scale(.96); } to { opacity:1; transform:scale(1); } }
+    @keyframes slideInLeft { from { opacity:0; transform:translateX(-12px); } to { opacity:1; transform:translateX(0); } }
+    @keyframes toastIn  { from { opacity:0; transform:translate(-50%,16px); } to { opacity:1; transform:translate(-50%,0); } }
+    @keyframes spin     { to { transform:rotate(360deg); } }
+    @keyframes shimmer  { 0% { background-position:-500px 0; } 100% { background-position:500px 0; } }
+    @keyframes float1   { 0%,100% { transform:translate(0,0) scale(1); } 50% { transform:translate(30px,-26px) scale(1.08); } }
+    @keyframes float2   { 0%,100% { transform:translate(0,0) scale(1); } 50% { transform:translate(-28px,22px) scale(1.1); } }
+    @keyframes glow     { 0%,100% { box-shadow:0 8px 18px rgba(245,158,11,.38); } 50% { box-shadow:0 10px 28px rgba(245,158,11,.6); } }
+    @keyframes popIn    { 0% { transform:scale(0); } 70% { transform:scale(1.25); } 100% { transform:scale(1); } }
+
+    /* --- section + card entrances --- */
+    .panel:not([hidden]) { animation:fadeInUp .5s cubic-bezier(.16,1,.3,1) both; }
+    .panel:not([hidden]) > .card,
+    .panel:not([hidden]) > .grid-2 > .card,
+    .panel:not([hidden]) > .subtabs { animation:fadeInUp .55s cubic-bezier(.16,1,.3,1) both; }
+    .panel:not([hidden]) > .card:nth-child(2),
+    .panel:not([hidden]) > .grid-2 > .card:nth-child(2) { animation-delay:.07s; }
+    .panel:not([hidden]) > .card:nth-child(3) { animation-delay:.14s; }
+    .panel:not([hidden]) > .card:nth-child(4) { animation-delay:.21s; }
+
+    /* --- cards gain depth + lift on hover --- */
+    .card { transition:transform .25s cubic-bezier(.16,1,.3,1), box-shadow .25s ease, border-color .2s ease; }
+    .card:hover { transform:translateY(-3px); box-shadow:var(--shadow-lg); border-color:#E2E6EF; }
+
+    /* --- buttons: subtle shine sweep --- */
+    .btn { position:relative; overflow:hidden; }
+    .btn::after { content:""; position:absolute; top:0; left:-120%; width:70%; height:100%;
+      background:linear-gradient(100deg, transparent, rgba(255,255,255,.55), transparent); transform:skewX(-18deg);
+      transition:left .6s ease; }
+    .btn:hover::after { left:140%; }
+
+    /* --- sidebar polish --- */
+    .side-nav a { position:relative; }
+    .side-nav a:hover { transform:translateX(2px); }
+    .side-nav a svg { transition:transform .18s ease; }
+    .side-nav a:hover svg { transform:scale(1.12); }
+    .side-nav a.active { animation:scaleIn .3s ease both; }
+    .side-brand .logo { animation:glow 4s ease-in-out infinite; }
+    .nav-badge { animation:popIn .3s cubic-bezier(.16,1,.3,1) both; }
+
+    /* --- topbar fade --- */
+    .topbar { animation:fadeIn .5s ease both; }
+
+    /* --- landing: animated gradient orbs behind hero --- */
+    #landingView { position:relative; overflow:hidden; }
+    #landingView::before, #landingView::after { content:""; position:absolute; border-radius:50%; filter:blur(70px);
+      z-index:0; pointer-events:none; }
+    #landingView::before { width:420px; height:420px; top:-120px; right:-80px;
+      background:radial-gradient(circle, rgba(251,191,36,.45), transparent 70%); animation:float1 14s ease-in-out infinite; }
+    #landingView::after { width:380px; height:380px; top:240px; left:-120px;
+      background:radial-gradient(circle, rgba(245,158,11,.30), transparent 70%); animation:float2 18s ease-in-out infinite; }
+    #landingView > * { position:relative; z-index:1; }
+
+    /* --- landing hero: staggered entrance --- */
+    #landingView:not([hidden]) .lv-badge { animation:fadeInUp .6s .05s both; }
+    #landingView:not([hidden]) .lv-hero h1 { animation:fadeInUp .7s .15s both; }
+    #landingView:not([hidden]) .lv-hero p  { animation:fadeInUp .7s .28s both; }
+    #landingView:not([hidden]) .lv-cta     { animation:fadeInUp .7s .4s both; }
+    .lv-hero h1 .hl { background-size:200% auto; animation:shimmerText 5s linear infinite; }
+    @keyframes shimmerText { to { background-position:200% center; } }
+
+    /* --- landing feature/step cards reveal on scroll --- */
+    .reveal { opacity:0; transform:translateY(22px); transition:opacity .6s cubic-bezier(.16,1,.3,1), transform .6s cubic-bezier(.16,1,.3,1); }
+    .reveal.in { opacity:1; transform:translateY(0); }
+    .lv-feat { transition:transform .25s cubic-bezier(.16,1,.3,1), box-shadow .25s ease, border-color .2s; }
+    .lv-feat:hover { transform:translateY(-6px); box-shadow:var(--shadow-lg); border-color:#F2DBA8; }
+    .lv-feat .ic { transition:transform .25s cubic-bezier(.16,1,.3,1); }
+    .lv-feat:hover .ic { transform:scale(1.12) rotate(-4deg); }
+    .lv-step .n { transition:transform .25s ease, box-shadow .25s ease; }
+    .lv-step:hover .n { transform:scale(1.1); }
+    .lv-final { transition:transform .3s ease, box-shadow .3s ease; }
+    .lv-final:hover { transform:translateY(-3px); box-shadow:0 24px 60px rgba(15,20,32,.35); }
+
+    /* --- auth card entrance --- */
+    .auth-card { animation:scaleIn .45s cubic-bezier(.16,1,.3,1) both; }
+
+    /* --- posts / events / list items entrance --- */
+    .post { animation:fadeInUp .5s cubic-bezier(.16,1,.3,1) both; }
+    .bubble { animation:scaleIn .25s ease both; transform-origin:bottom; }
+    .vote-btn { transition:transform .15s ease, background .15s, color .15s, border-color .15s; }
+    .vote-btn:hover { transform:translateY(-1px); }
+    .vote-btn.sel { animation:popIn .3s cubic-bezier(.16,1,.3,1); }
+    .ghost, .btn-sec, .attach-btn { transition:transform .15s ease, background .15s, border-color .15s, box-shadow .2s; }
+    .ghost:hover, .btn-sec:hover, .attach-btn:hover { transform:translateY(-1px); }
+
+    /* --- spinner (for async buttons) --- */
+    .spinner { display:inline-block; width:15px; height:15px; border:2px solid rgba(59,42,5,.35);
+      border-top-color:var(--on-accent); border-radius:50%; animation:spin .7s linear infinite; vertical-align:-2px; margin-right:7px; }
+
+    /* --- skeleton shimmer helper --- */
+    .skeleton { background:linear-gradient(90deg,#EEF1F6 25%,#F7F9FC 37%,#EEF1F6 63%); background-size:800px 100%;
+      animation:shimmer 1.4s infinite linear; border-radius:8px; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration:.001ms !important; animation-iteration-count:1 !important;
+        transition-duration:.001ms !important; scroll-behavior:auto !important; }
+      .reveal { opacity:1; transform:none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ============ LANDING ============ -->
+  <div id="landingView" hidden>
+    <div class="lv-nav">
+      <div class="lv-nav-in">
+        <div class="lv-logo"><span class="logo">KE</span> K-Era EnterpriseAI</div>
+        <div class="lv-nav-btns">
+          <button class="btn-sec" onclick="showAuth('login')">Log in</button>
+          <button class="btn" onclick="showAuth('register')">Get started</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="lv-hero">
+      <span class="lv-badge">AI workspace · built on your company's own data</span>
+      <h1>Your company's own <span class="hl">AI assistant</span> — that actually knows your docs.</h1>
+      <p>One private workspace for your whole team: a ChatGPT-style AI that answers from your own documents (with sources), a marketing AI, an AI recruitment pipeline, plus an inbox for leave, messages &amp; events, and a company news feed.</p>
+      <div class="lv-cta">
+        <button class="btn btn-lg" onclick="showAuth('register')">Register your company</button>
+        <button class="btn-sec btn-lg" onclick="showAuth('login')">Log in</button>
+      </div>
+    </div>
+
+    <div class="lv-section">
+      <h2>Everything your team needs</h2>
+      <p class="lead">One secure workspace, powered by AI.</p>
+      <div class="lv-grid">
+        <div class="lv-feat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <h3>Document AI chat</h3><p>A ChatGPT-style assistant that answers from your HR, IT, and finance docs — streaming replies, follow-up questions, and a source on every answer.</p></div>
+        <div class="lv-feat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 11v2a1 1 0 0 0 1 1h2l3.5 3.5V7.5L6 11H4a1 1 0 0 0-1 1z M15 8a4 4 0 0 1 0 8 M18 5a8 8 0 0 1 0 14" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <h3>Marketing AI</h3><p>A campaign planner that turns a short brief into a full plan, plus a marketing research chat that remembers the conversation.</p></div>
+        <div class="lv-feat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <h3>AI recruitment &amp; ATS</h3><p>Post a role, share a public apply page, and let AI score and rank every applicant into an Applied → Screen → Interview → Offer pipeline.</p></div>
+        <div class="lv-feat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M22 12h-6l-2 3h-4l-2-3H2 M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <h3>Inbox: leave, chat &amp; events</h3><p>Submit and approve leave requests, message teammates in real time with live notifications, and create company events everyone can vote on.</p></div>
+        <div class="lv-feat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 11l18-5v12L3 14v-3z M11.6 16.8a3 3 0 1 1-5.8-1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <h3>Company news feed</h3><p>Share announcements with photos in a clean social-style feed, with trending tags and pinned updates everyone can see.</p></div>
+        <div class="lv-feat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <h3>Roles &amp; private workspace</h3><p>Admin, HR, Marketing and Staff roles control who sees what, and every company's data stays fully isolated and private.</p></div>
+      </div>
+    </div>
+
+    <div class="lv-section">
+      <h2>How it works</h2>
+      <p class="lead">Up and running in three steps.</p>
+      <div class="lv-steps">
+        <div class="lv-step"><div class="n">1</div><h3>Register your company</h3><p>Create your company account and become its admin.</p></div>
+        <div class="lv-step"><div class="n">2</div><h3>Upload your documents</h3><p>Add your policies and guides — the AI learns from them.</p></div>
+        <div class="lv-step"><div class="n">3</div><h3>Invite your team</h3><p>Your team logs in and starts asking questions instantly.</p></div>
+      </div>
+    </div>
+
+    <div class="lv-final">
+      <h2>Ready to get started?</h2>
+      <p>Set up your company's private AI workspace in minutes.</p>
+      <button class="btn btn-lg" onclick="showAuth('register')">Register your company</button>
+    </div>
+
+    <div class="lv-footer">© K-Era EnterpriseAI · Your company's private AI workspace</div>
+  </div>
+
+  <!-- ============ AUTH ============ -->
+  <div id="authView" class="auth-wrap" hidden>
+    <div class="auth-card">
+      <button class="btn-sec" style="font-size:12px;padding:6px 12px;margin-bottom:16px" onclick="showLanding()">← Home</button>
+      <div class="auth-brand"><span class="logo">KE</span> K-Era EnterpriseAI</div>
+      <div class="auth-tagline">Your company's private AI assistant &amp; recruiting scanner.</div>
+
+      <div class="tabs">
+        <button id="tabLogin" class="active" onclick="showTab('login')">Log in</button>
+        <button id="tabRegister" onclick="showTab('register')">Register company</button>
+        <button id="tabInvite" onclick="showTab('invite')">Invite</button>
+      </div>
+
+      <div id="paneLogin">
+        <label class="label">Email</label><input id="loginEmail" type="email" />
+        <label class="label">Password</label><input id="loginPass" type="password" />
+        <button class="btn" style="width:100%;margin-top:18px" onclick="doLogin()">Log in</button>
+        <div class="hint" id="loginHint"></div>
+      </div>
+
+      <div id="paneRegister" hidden>
+        <p class="muted-sm" style="margin:-4px 0 6px">You'll become the admin (owner) of this company.</p>
+        <label class="label">Company name</label><input id="regCompany" type="text" />
+        <label class="label">Company info (optional)</label><input id="regInfo" type="text" />
+        <label class="label">Your email</label><input id="regEmail" type="email" />
+        <label class="label">Password</label><input id="regPass" type="password" />
+        <button class="btn" style="width:100%;margin-top:18px" onclick="doRegister()">Register company</button>
+        <div class="hint" id="regHint"></div>
+      </div>
+
+      <div id="paneInvite" hidden>
+        <label class="label">Invite code</label><input id="invToken" type="text" placeholder="paste the invite code" />
+        <div class="hint" id="invWho"></div>
+        <label class="label">Choose a password</label><input id="invPass" type="password" />
+        <button class="btn" style="width:100%;margin-top:18px" onclick="doAccept()">Join company</button>
+        <div class="hint" id="invHint"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ APP ============ -->
+  <div id="appView" class="app" hidden>
+    <aside class="sidebar">
+      <div class="side-brand"><span class="logo">KE</span> K-Era EnterpriseAI</div>
+      <nav class="side-nav">
+        <a data-section="assistant" onclick="showSection('assistant')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" stroke-linecap="round" stroke-linejoin="round"/></svg> Assistant
+        </a>
+        <a data-section="documents" class="admin-only" onclick="showSection('documents')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z M14 2v6h6" stroke-linecap="round" stroke-linejoin="round"/></svg> Documents
+        </a>
+        <a data-section="news" onclick="showSection('news')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 11l18-5v12L3 14v-3z M11.6 16.8a3 3 0 1 1-5.8-1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> News
+        </a>
+        <a data-section="inbox" onclick="showSection('inbox')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M22 12h-6l-2 3h-4l-2-3H2 M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z" stroke-linecap="round" stroke-linejoin="round"/></svg> Inbox<span id="inboxBadge" class="nav-badge" hidden></span>
+        </a>
+        <a data-section="recruiting" data-roles="hr" onclick="showSection('recruiting')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2" stroke-linecap="round" stroke-linejoin="round"/></svg> Recruiting
+        </a>
+        <a data-section="marketing" data-roles="marketing" onclick="showSection('marketing')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 11v2a1 1 0 0 0 1 1h2l3.5 3.5V7.5L6 11H4a1 1 0 0 0-1 1z M15 8a4 4 0 0 1 0 8 M18 5a8 8 0 0 1 0 14" stroke-linecap="round" stroke-linejoin="round"/></svg> Marketing
+        </a>
+        <a data-section="team" class="admin-only" onclick="showSection('team')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2 M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M23 21v-2a4 4 0 0 0-3-3.87 M16 3.13a4 4 0 0 1 0 7.75" stroke-linecap="round" stroke-linejoin="round"/></svg> Team
+        </a>
+        <a data-section="activity" class="admin-only" onclick="showSection('activity')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M22 12h-4l-3 9L9 3l-3 9H2" stroke-linecap="round" stroke-linejoin="round"/></svg> Activity
+        </a>
+      </nav>
+      <div class="side-user">
+        <div id="who"></div>
+        <button class="logout" onclick="doLogout()">Log out</button>
+      </div>
+    </aside>
+
+    <main class="content">
+      <div class="topbar">
+        <div class="topbar-inner">
+          <div><h1 id="sectionTitle">Assistant</h1><div class="topbar-sub" id="sectionSub"></div></div>
+          <span class="company-badge" id="companyBadge"></span>
+        </div>
+      </div>
+
+      <div class="panel-wrap">
+        <!-- Assistant -->
+        <section id="sec-assistant" class="panel">
+          <div class="starter-grid">
+            <button class="starter" onclick="askStarter('What is our annual leave and carry-over policy?')">
+              <div class="st-head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2 M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z" stroke-linecap="round" stroke-linejoin="round"/></svg> HR Policies</div>
+              <div class="st-q">What is our annual leave &amp; carry-over policy?</div>
+            </button>
+            <button class="starter" onclick="askStarter('How do I submit a travel expense reimbursement?')">
+              <div class="st-head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 1v22 M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" stroke-linecap="round" stroke-linejoin="round"/></svg> Finance &amp; Expenses</div>
+              <div class="st-q">How do I submit a travel expense reimbursement?</div>
+            </button>
+            <button class="starter" onclick="askStarter('Where do I find the VPN setup guide and access request form?')">
+              <div class="st-head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" stroke-linecap="round" stroke-linejoin="round"/></svg> IT Onboarding</div>
+              <div class="st-q">Where do I find the VPN setup guide &amp; access form?</div>
+            </button>
+          </div>
+
+          <div class="assist-grid">
+            <div class="card">
+              <h2 class="card-title" style="justify-content:space-between">Ask the assistant
+                <button class="ghost" onclick="resetAssistantChat()">New chat</button></h2>
+              <div class="ai-chat">
+                <div class="ai-thread" id="asThread">
+                  <div class="ai-empty" id="asEmpty">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    <div><strong>Ask your company documents</strong><br>HR, IT, finance, policies — every answer cites its sources. Ask a question or pick a suggestion above.</div>
+                  </div>
+                </div>
+                <div class="ai-composer">
+                  <textarea id="question" rows="1" placeholder="Ask anything about company documents, HR, policies…" oninput="autoGrow(this)" onkeydown="asKey(event)"></textarea>
+                  <div class="ai-composer-bar">
+                    <span class="meta"><span class="chip">Verified Docs</span> answers cite their sources</span>
+                    <button id="askBtn" class="btn" onclick="askQuestion()">Ask Assistant →</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <h2 class="card-title" style="font-size:14px">Guidelines &amp; Safety</h2>
+              <ul class="guide-list">
+                <li>Answers come only from your company's own documents.</li>
+                <li>Every answer shows its sources — verify important details.</li>
+                <li>The assistant can make mistakes; double-check anything critical.</li>
+                <li>Keep confidential answers inside the company.</li>
+                <li>Please keep questions work-related and respectful.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- Documents -->
+        <section id="sec-documents" class="panel" hidden>
+          <div class="stats">
+            <div class="stat">
+              <div class="s-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z M14 2v6h6" stroke-linecap="round" stroke-linejoin="round"/></svg> Total indexed files</div>
+              <div class="s-val" id="docStatTotal">0</div>
+              <div class="s-sub" id="docStatChunks">0 chunks embedded</div>
+            </div>
+            <div class="stat">
+              <div class="s-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14 M22 4L12 14.01l-3-3" stroke-linecap="round" stroke-linejoin="round"/></svg> Ready &amp; searchable</div>
+              <div class="s-val" id="docStatReady">0</div>
+              <div class="s-sub up">Indexed with AI</div>
+            </div>
+            <div class="stat">
+              <div class="s-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 2v4 M12 18v4 M4.9 4.9l2.8 2.8 M16.3 16.3l2.8 2.8 M2 12h4 M18 12h4" stroke-linecap="round" stroke-linejoin="round"/></svg> Processing</div>
+              <div class="s-val" id="docStatProc">0</div>
+              <div class="s-sub">Being embedded now</div>
+            </div>
+            <div class="stat">
+              <div class="s-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 7L9 18l-5-5" stroke-linecap="round" stroke-linejoin="round"/></svg> Vector DB</div>
+              <div class="s-val" style="color:#15803D">Active</div>
+              <div class="s-sub">Chroma · local embeddings</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <input type="file" id="file" accept=".pdf,.docx,.txt,.md" multiple hidden onchange="showChosen()" />
+            <div class="dropzone" id="dropzone" onclick="document.getElementById('file').click()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4 M17 8l-5-5-5 5 M12 3v12" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <div class="dz-title">Drag &amp; drop your documents here, or click to browse</div>
+              <div class="dz-sub">Supported: PDF, DOCX, TXT, MD · select several at once</div>
+            </div>
+            <div class="file-row" style="margin-top:14px">
+              <span id="fileChosen" class="muted-sm"></span>
+            </div>
+            <div style="display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;margin-top:6px">
+              <div style="flex:1;min-width:200px"><label class="label">Access level</label><select id="access"></select></div>
+              <button id="uploadBtn" class="btn" onclick="uploadFile()">Upload &amp; Index with AI</button>
+            </div>
+            <div class="hint" id="uploadHint"></div>
+          </div>
+
+          <div class="card table-card">
+            <div class="table-wrap">
+              <table class="dtable">
+                <thead><tr><th>Document</th><th>AI index status</th><th>Chunks</th><th style="text-align:right">Actions</th></tr></thead>
+                <tbody id="fileRows"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- News / Announcements -->
+        <section id="sec-news" class="panel" hidden>
+          <div class="news-grid">
+          <div class="feed">
+          <div class="composer" id="createNewsCard">
+            <div class="composer-top" id="composerCollapsed">
+              <div class="avatar" id="composerAvatar">KE</div>
+              <div class="composer-pill" onclick="expandComposer()">Share an announcement…</div>
+            </div>
+            <div id="composerExpand" hidden>
+              <div class="composer-top" style="margin-bottom:6px">
+                <div class="avatar" id="composerAvatar2">KE</div>
+                <div><div class="composer-name" id="composerName">Your company</div>
+                  <div class="muted-sm" id="newsFormTitle">New announcement</div></div>
+              </div>
+              <input id="annTitle" class="composer-title" type="text" placeholder="Title (e.g. Office closed this Friday)" />
+              <textarea id="annBody" class="composer-body" placeholder="What would you like to announce?"></textarea>
+              <div class="composer-preview" id="annPreview" hidden>
+                <img id="annPreviewImg" alt="">
+                <button type="button" class="preview-remove" onclick="clearImage()" title="Remove photo">×</button>
+              </div>
+              <input type="file" id="annImage" accept="image/*" hidden onchange="showChosenImg()" />
+              <div class="composer-bar">
+                <span class="lbl">Add to your announcement</span>
+                <button type="button" class="attach-btn" onclick="document.getElementById('annImage').click()">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z M21 15l-5-5L5 21 M8.5 10a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z" stroke-linecap="round" stroke-linejoin="round"/></svg> Photo
+                </button>
+              </div>
+              <div class="composer-actions">
+                <button id="annCancel" class="btn-sec" onclick="cancelEdit()">Cancel</button>
+                <button id="annSubmit" class="btn" onclick="postNews()">Post</button>
+              </div>
+              <div class="hint" id="annHint"></div>
+            </div>
+          </div>
+          <div id="newsList"></div>
+          </div>
+          <aside class="news-side">
+            <div class="side-card">
+              <h3>📌 Pinned &amp; vital updates</h3>
+              <div id="sidePinned"><div class="muted-sm">No upcoming events.</div></div>
+            </div>
+            <div class="side-card">
+              <h3>Trending tags</h3>
+              <div class="tag-cloud" id="sideTags"></div>
+            </div>
+            <div class="side-card">
+              <h3>Posting tips</h3>
+              <div class="side-item"><span class="si-ic">✍️</span><div><div class="si-title">Keep it clear</div><div class="si-sub">A short title and a few lines are easiest to read.</div></div></div>
+              <div class="side-item"><span class="si-ic">🖼️</span><div><div class="si-title">Add a photo</div><div class="si-sub">Posts with an image get more attention.</div></div></div>
+              <div class="side-item"><span class="si-ic">#️⃣</span><div><div class="si-title">Use #tags</div><div class="si-sub">Add hashtags so people can find topics.</div></div></div>
+            </div>
+          </aside>
+          </div>
+        </section>
+
+        <!-- Inbox (Leave / Messages / Events) -->
+        <section id="sec-inbox" class="panel" hidden>
+          <div class="subtabs">
+            <button id="ibtab-leave" class="active" onclick="inboxTab('leave')">Leave</button>
+            <button id="ibtab-messages" onclick="inboxTab('messages')">Messages<span id="msgBadge" class="nav-badge" hidden></span></button>
+            <button id="ibtab-events" onclick="inboxTab('events')">Events</button>
+          </div>
+
+          <!-- LEAVE -->
+          <div id="ib-leave">
+            <div class="section-head">
+              <div><div class="sh-title">Time off</div><div class="sh-sub">Request leave and track approvals.</div></div>
+              <button class="btn" onclick="openModal('leaveModal')"><span class="plus">+</span> Request Leave</button>
+            </div>
+            <div class="card">
+              <h2 class="card-title">My requests</h2>
+              <ul class="list" id="myLeaveList"></ul>
+            </div>
+            <div class="card admin-only" id="leaveInboxCard">
+              <h2 class="card-title" style="justify-content:space-between">Leave inbox <button class="ghost" onclick="loadLeaveInbox()">refresh</button></h2>
+              <ul class="list" id="leaveInbox"></ul>
+            </div>
+          </div>
+
+          <!-- MESSAGES -->
+          <div id="ib-messages" hidden>
+            <div class="msg-grid">
+              <!-- col 1: conversations -->
+              <div class="card">
+                <h2 class="card-title" style="font-size:14px">People &amp; conversations</h2>
+                <div class="conv-search"><input id="convSearch" type="text" placeholder="Search people &amp; chats…" oninput="loadContacts()"></div>
+                <div class="pill-row">
+                  <button class="pill sel" id="pill-all" onclick="setConvFilter('all')">All</button>
+                  <button class="pill" id="pill-unread" onclick="setConvFilter('unread')">Unread</button>
+                </div>
+                <ul class="conv-list" id="contactList"></ul>
+              </div>
+              <!-- col 2: thread -->
+              <div class="card">
+                <div class="chat-head" id="chatHead" hidden>
+                  <div class="ava" id="chatAva"><span></span><span class="dot"></span></div>
+                  <div><div class="ch-name" id="threadTitle">Messages</div>
+                    <div class="ch-sub" id="chatSub"><span class="online-dot"></span> Online</div></div>
+                </div>
+                <div id="threadBox" class="thread-box"><div class="muted-sm">Select a person to start chatting.</div></div>
+                <div class="msg-compose" id="msgCompose" hidden>
+                  <input id="msgInput" type="text" placeholder="Write a message…" onkeydown="if(event.key==='Enter')sendMessage()">
+                  <button class="btn" onclick="sendMessage()">Send</button>
+                </div>
+              </div>
+              <!-- col 3: participant profile -->
+              <div class="profile-col">
+                <div class="card profile-card" id="profileCard">
+                  <div class="muted-sm" style="padding:30px 10px">Open a conversation to see the person's profile.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- EVENTS -->
+          <div id="ib-events" hidden>
+            <div class="section-head">
+              <div><div class="sh-title">Events</div><div class="sh-sub">Company events everyone can vote on.</div></div>
+              <button class="btn admin-only" id="createEventBtn" onclick="openModal('eventModal')"><span class="plus">+</span> Create Event</button>
+            </div>
+            <div class="card">
+              <h2 class="card-title" style="justify-content:space-between">Events <button class="ghost" onclick="loadEvents()">refresh</button></h2>
+              <div id="eventList"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Recruiting -->
+        <section id="sec-recruiting" class="panel" hidden>
+          <div class="stats">
+            <div class="stat">
+              <div class="s-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2" stroke-linecap="round" stroke-linejoin="round"/></svg> Active roles</div>
+              <div class="s-val" id="raActive">0</div>
+              <div class="s-sub" id="raActiveSub">open positions</div>
+            </div>
+            <div class="stat">
+              <div class="s-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2 M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M23 21v-2a4 4 0 0 0-3-3.87" stroke-linecap="round" stroke-linejoin="round"/></svg> Total applicants</div>
+              <div class="s-val" id="raApplicants">0</div>
+              <div class="s-sub">across all roles</div>
+            </div>
+            <div class="stat">
+              <div class="s-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 6L9 17l-5-5" stroke-linecap="round" stroke-linejoin="round"/></svg> Shortlisted by AI</div>
+              <div class="s-val" id="raShortlist">0</div>
+              <div class="s-sub up">AI score ≥ 70</div>
+            </div>
+            <div class="stat">
+              <div class="s-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 3v18h18 M19 9l-5 5-4-4-3 3" stroke-linecap="round" stroke-linejoin="round"/></svg> AI match avg</div>
+              <div class="s-val" id="raMatch" style="color:#15803D">—</div>
+              <div class="s-sub">best match per role</div>
+            </div>
+          </div>
+          <div class="section-head">
+            <div><div class="sh-title">Open roles &amp; pipeline</div><div class="sh-sub">Post roles and review AI-scored candidates.</div></div>
+            <button class="btn" id="postJobBtn" onclick="openModal('jobModal')"><span class="plus">+</span> Post New Job</button>
+          </div>
+          <div class="job-grid" id="jobGrid"></div>
+          <div class="card" id="candidatesArea" style="margin-top:20px" hidden>
+            <h2 class="card-title" id="candidatesTitle"></h2>
+            <ul class="list" id="candidateList"></ul>
+          </div>
+        </section>
+
+        <!-- Marketing (Campaign Planner + Research AI) -->
+        <section id="sec-marketing" class="panel" hidden>
+          <div class="subtabs" style="max-width:420px">
+            <button id="mktab-plan" class="active" onclick="marketingTab('plan')">Campaign Planner</button>
+            <button id="mktab-ask" onclick="marketingTab('ask')">Research AI</button>
+          </div>
+
+          <!-- PLANNER -->
+          <div id="mk-plan">
+            <div class="card">
+              <h2 class="card-title">AI Campaign Planner</h2>
+              <p class="card-sub">Describe what you want to promote — the AI researches trends and builds a professional campaign plan.</p>
+              <label class="label">Product / service to promote *</label>
+              <input id="mkProduct" type="text" placeholder="e.g. our new project-management app 'FlowDesk'">
+              <div class="grid-2" style="gap:12px">
+                <div><label class="label">Campaign goal</label><input id="mkGoal" type="text" placeholder="e.g. product launch, more signups"></div>
+                <div><label class="label">Budget (optional)</label><input id="mkBudget" type="text" placeholder="e.g. $10,000 / month"></div>
+              </div>
+              <label class="label">Target audience (optional)</label>
+              <input id="mkAudience" type="text" placeholder="e.g. startup founders & small teams">
+              <label class="label">Extra notes (optional)</label>
+              <textarea id="mkNotes" placeholder="Anything else the AI should consider..."></textarea>
+              <button id="mkPlanBtn" class="btn" style="margin-top:14px" onclick="generatePlan()">Generate campaign plan</button>
+              <div class="hint" id="mkPlanHint"></div>
+            </div>
+            <div class="card" id="mkPlanResultCard" hidden>
+              <h2 class="card-title" style="justify-content:space-between">Your campaign plan
+                <button class="ghost" onclick="copyPlan()">copy</button></h2>
+              <div id="mkPlanOut" class="md-out"></div>
+            </div>
+          </div>
+
+          <!-- RESEARCH AI (chat) -->
+          <div id="mk-ask" hidden>
+            <div class="card">
+              <h2 class="card-title" style="justify-content:space-between">Marketing Research AI
+                <button class="ghost" onclick="resetMarketingChat()">New chat</button></h2>
+              <div class="ai-chat">
+                <div class="ai-thread" id="mkThread">
+                  <div class="ai-empty" id="mkEmpty">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    <div><strong>Ask anything about marketing</strong><br>Strategy, trends, channels, copywriting, branding, metrics — it remembers the conversation, so you can ask follow-ups.</div>
+                  </div>
+                </div>
+                <div class="ai-composer">
+                  <textarea id="mkQ" rows="1" placeholder="Ask anything about marketing…" oninput="autoGrow(this)" onkeydown="mkKey(event)"></textarea>
+                  <div class="ai-composer-bar">
+                    <span class="meta"><span class="chip">Marketing AI</span> remembers this chat</span>
+                    <button id="mkAskBtn" class="btn" onclick="askMarketing()">Ask AI →</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Team -->
+        <section id="sec-team" class="panel" hidden>
+          <div class="stats">
+            <div class="stat">
+              <div class="s-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2 M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z" stroke-linecap="round" stroke-linejoin="round"/></svg> Active members</div>
+              <div class="s-val" id="teamStatMembers">0</div>
+              <div class="s-sub" id="teamStatBreakdown">—</div>
+            </div>
+            <div class="stat">
+              <div class="s-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 2l2.4 7.4H22l-6 4.6 2.3 7.4L12 17l-6.3 4.4L8 14 2 9.4h7.6z" stroke-linecap="round" stroke-linejoin="round"/></svg> Admins</div>
+              <div class="s-val" id="teamStatAdmins">0</div>
+              <div class="s-sub">Full access</div>
+            </div>
+            <div class="stat">
+              <div class="s-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M22 12h-6l-2 3h-4l-2-3H2 M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z" stroke-linecap="round" stroke-linejoin="round"/></svg> Pending invites</div>
+              <div class="s-val" id="teamStatPending">0</div>
+              <div class="s-sub">Awaiting acceptance</div>
+            </div>
+            <div class="stat">
+              <div class="s-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" stroke-linecap="round" stroke-linejoin="round"/></svg> Access control</div>
+              <div class="s-val" style="color:#15803D">RBAC</div>
+              <div class="s-sub">Roles enforced server-side</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2 class="card-title">Invite teammates</h2>
+            <p class="card-sub">Add members by email and assign their workspace role.</p>
+            <div style="display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap">
+              <div style="flex:2;min-width:220px"><label class="label">Email</label><input id="invEmail" type="email" placeholder="person@company.com" /></div>
+              <div style="flex:1;min-width:150px"><label class="label">Role</label>
+                <select id="invRole">
+                  <option value="staff">Staff</option>
+                  <option value="hr">HR</option>
+                  <option value="marketing">Marketing</option>
+                  <option value="admin">Admin</option>
+                </select>
+              </div>
+              <button class="btn" onclick="sendInvite()">Send invite</button>
+            </div>
+            <div class="invite-link" id="inviteResult" hidden></div>
+          </div>
+
+          <div class="card table-card">
+            <h2 class="card-title" style="padding:14px 12px 4px">Member directory &amp; permissions</h2>
+            <div class="table-wrap">
+              <table class="dtable">
+                <thead><tr><th>Member</th><th>Email</th><th>Role</th><th style="text-align:right">Actions</th></tr></thead>
+                <tbody id="userRows"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card table-card">
+            <h2 class="card-title" style="padding:14px 12px 4px;justify-content:space-between">Pending invitations <button class="ghost" onclick="loadInvites()">refresh</button></h2>
+            <div class="table-wrap">
+              <table class="dtable">
+                <thead><tr><th>Email</th><th>Role</th><th style="text-align:right">Status</th></tr></thead>
+                <tbody id="inviteRows"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Activity -->
+        <section id="sec-activity" class="panel" hidden>
+          <div class="card">
+            <h2 class="card-title" style="justify-content:space-between">Recent activity <button class="ghost" onclick="loadLogs()">refresh</button></h2>
+            <ul class="list" id="logList"></ul>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- modal + toast -->
+  <div id="modalOverlay" class="overlay" hidden>
+    <div class="modal">
+      <h3 id="modalTitle">Are you sure?</h3>
+      <p id="modalMsg"></p>
+      <div class="modal-actions">
+        <button class="btn-sec" id="modalCancel">Cancel</button>
+        <button id="modalOk" class="danger">Delete</button>
+      </div>
+    </div>
+  </div>
+  <!-- ===== Form modals ===== -->
+  <div id="leaveModal" class="overlay" hidden onclick="if(event.target===this)closeModal('leaveModal')">
+    <div class="modal modal-form">
+      <div class="modal-head">
+        <div><h3>Request Leave</h3><p class="modal-sub">Submit a time-off request for approval.</p></div>
+        <button class="modal-x" onclick="closeModal('leaveModal')">×</button>
+      </div>
+      <label class="label">Type</label>
+      <select id="lvType"><option>Vacation</option><option>Sick</option><option>Personal</option><option>Other</option></select>
+      <div class="form-grid">
+        <div><label class="label">From <span class="req">*</span></label><input id="lvStart" type="date"></div>
+        <div><label class="label">To <span class="req">*</span></label><input id="lvEnd" type="date"></div>
+      </div>
+      <label class="label">Reason (optional)</label>
+      <textarea id="lvReason" placeholder="Short reason for your request..."></textarea>
+      <div class="hint" id="lvHint"></div>
+      <div class="modal-foot">
+        <button class="btn-sec" onclick="closeModal('leaveModal')">Cancel</button>
+        <button class="btn" onclick="submitLeave()">Submit request</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="eventModal" class="overlay" hidden onclick="if(event.target===this)closeModal('eventModal')">
+    <div class="modal modal-form">
+      <div class="modal-head">
+        <div><h3>Create Workspace Event</h3><p class="modal-sub">Everyone in the company can see it and vote.</p></div>
+        <button class="modal-x" onclick="closeModal('eventModal')">×</button>
+      </div>
+      <label class="label">Event title <span class="req">*</span></label>
+      <input id="evTitle" type="text" placeholder="e.g. Team birthday dinner">
+      <label class="label">Date (optional)</label>
+      <input id="evDate" type="date">
+      <label class="label">Details (optional)</label>
+      <textarea id="evDesc" placeholder="Where, when, and any details..."></textarea>
+      <div class="hint" id="evHint"></div>
+      <div class="modal-foot">
+        <button class="btn-sec" onclick="closeModal('eventModal')">Cancel</button>
+        <button class="btn" onclick="submitEvent()">Create event</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="jobModal" class="overlay" hidden onclick="if(event.target===this)closeModal('jobModal')">
+    <div class="modal modal-form">
+      <div class="modal-head">
+        <div><h3>Post New Open Role</h3><p class="modal-sub">Publish to the public apply page and the AI scanner.</p></div>
+        <button class="modal-x" onclick="closeModal('jobModal')">×</button>
+      </div>
+      <label class="label">Job title <span class="req">*</span></label>
+      <input id="jobTitle" type="text" placeholder="e.g. Senior Backend Engineer">
+      <label class="label">Job description <span class="req">*</span> <span class="muted-sm">(required skills, experience, responsibilities)</span></label>
+      <textarea id="jobDesc" style="min-height:140px" placeholder="Required: Python, FastAPI, SQL. 3+ years building production APIs..."></textarea>
+      <div class="hint" id="jobHint"></div>
+      <div class="modal-foot">
+        <button class="btn-sec" onclick="closeModal('jobModal')">Cancel</button>
+        <button class="btn" onclick="createJob()">Publish role</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Job detail popup -->
+  <div id="jobViewModal" class="overlay" hidden onclick="if(event.target===this)closeModal('jobViewModal')">
+    <div class="modal modal-form">
+      <div class="modal-head">
+        <div>
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">
+            <span class="job-cat" id="jvCat"></span><span id="jvStatus"></span>
+          </div>
+          <h3 id="jvTitle"></h3>
+          <p class="modal-sub" id="jvMatch"></p>
+        </div>
+        <button class="modal-x" onclick="closeModal('jobViewModal')">×</button>
+      </div>
+      <div class="funnel" id="jvFunnel"></div>
+      <label class="label" style="margin-top:18px">Job description</label>
+      <div id="jvDesc" style="white-space:pre-wrap;font-size:13.5px;color:var(--text);line-height:1.6"></div>
+      <div class="modal-foot" style="flex-wrap:wrap">
+        <button class="btn-sec" onclick="closeModal('jobViewModal')">Close</button>
+        <button class="ghost" id="jvCopy">Copy apply link</button>
+        <button class="ghost" id="jvToggle"></button>
+        <button class="danger" id="jvDelete" hidden>Delete role</button>
+        <button class="btn" id="jvPipeline">View pipeline →</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <script>
+    const TKEY = "eka_token";
+    let me = null;
+    const $ = (id) => document.getElementById(id);
+    const token = () => localStorage.getItem(TKEY);
+    const setToken = (t) => localStorage.setItem(TKEY, t);
+    const clearToken = () => localStorage.removeItem(TKEY);
+    function escapeHtml(s){ return (s||"").replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
+
+    // ---------- modal + toast ----------
+    function confirmModal(message, { title = "Are you sure?", okText = "Delete" } = {}) {
+      return new Promise(resolve => {
+        const ov = $("modalOverlay"), ok = $("modalOk"), cancel = $("modalCancel");
+        $("modalTitle").textContent = title; $("modalMsg").textContent = message; ok.textContent = okText;
+        ov.hidden = false;
+        const done = (v) => { ov.hidden = true; ok.onclick = cancel.onclick = null; resolve(v); };
+        ok.onclick = () => done(true); cancel.onclick = () => done(false);
+      });
+    }
+    function openModal(id) { const m = $(id); if (m) m.hidden = false; }
+    function closeModal(id) { const m = $(id); if (m) m.hidden = true; }
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") document.querySelectorAll(".overlay:not([hidden])").forEach(o => { if (o.id !== "modalOverlay") o.hidden = true; });
+    });
+    let _toastTimer = null;
+    function toast(msg) {
+      const t = $("toast"); t.textContent = msg; t.hidden = false;
+      if (_toastTimer) clearTimeout(_toastTimer);
+      _toastTimer = setTimeout(() => { t.hidden = true; }, 2600);
+    }
+
+    async function api(path, { method = "GET", body = null, form = null } = {}) {
+      const headers = {};
+      if (token()) headers["Authorization"] = "Bearer " + token();
+      let payload = null;
+      if (form) payload = form;
+      else if (body) { headers["Content-Type"] = "application/json"; payload = JSON.stringify(body); }
+      const res = await fetch(path, { method, headers, body: payload });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.detail || ("Error " + res.status));
+      return data;
+    }
+
+    // ---------- auth ----------
+    const cap = (s) => s[0].toUpperCase() + s.slice(1);
+    function showTab(name) {
+      ["login","register","invite"].forEach(n => {
+        $("pane"+cap(n)).hidden = (n !== name);
+        $("tab"+cap(n)).classList.toggle("active", n === name);
+      });
+    }
+    async function doLogin() {
+      try { const d = await api("/auth/login", { method:"POST", body:{ email:$("loginEmail").value.trim(), password:$("loginPass").value }});
+        setToken(d.token); await start(); }
+      catch(e){ $("loginHint").className="hint err"; $("loginHint").textContent=e.message; }
+    }
+    async function doRegister() {
+      try { const d = await api("/auth/register-company", { method:"POST", body:{
+          company_name:$("regCompany").value.trim(), company_info:$("regInfo").value.trim(),
+          email:$("regEmail").value.trim(), password:$("regPass").value }});
+        setToken(d.token); await start(); }
+      catch(e){ $("regHint").className="hint err"; $("regHint").textContent=e.message; }
+    }
+    async function doAccept() {
+      try { const d = await api("/auth/accept-invite", { method:"POST", body:{ token:$("invToken").value.trim(), password:$("invPass").value }});
+        setToken(d.token); await start(); }
+      catch(e){ $("invHint").className="hint err"; $("invHint").textContent=e.message; }
+    }
+    async function previewInvite() {
+      const t = $("invToken").value.trim(); $("invWho").textContent = ""; if (!t) return;
+      try { const d = await api("/auth/invite/"+encodeURIComponent(t));
+        $("invWho").className="hint"; $("invWho").textContent = `Invite for ${d.email} to join "${d.company_name}" as ${d.role}.`; }
+      catch(e){ $("invWho").className="hint err"; $("invWho").textContent=e.message; }
+    }
+    function doLogout(){ if(_msgTimer) clearInterval(_msgTimer); clearToken(); me = null; location.href = "/"; }
+
+    // ---------- app shell ----------
+    const SECTION_TITLES = { assistant:"Assistant", documents:"Documents", news:"Announcements", inbox:"Inbox", recruiting:"Recruiting", marketing:"Marketing", team:"Team", activity:"Activity" };
+    const SECTION_SUBS = {
+      assistant:"K-Era EnterpriseAI Copilot — answers from your company documents",
+      documents:"Company knowledge base",
+      news:"Company announcements & updates",
+      inbox:"Leave, messages & events",
+      recruiting:"Open roles & AI-scored pipeline",
+      marketing:"AI campaign planner & research",
+      team:"Team & access management",
+      activity:"Assistant usage & observability",
+    };
+    function showSection(name) {
+      document.querySelectorAll(".panel").forEach(p => p.hidden = true);
+      const sec = $("sec-"+name); if (sec) sec.hidden = false;
+      document.querySelectorAll(".side-nav a").forEach(a => a.classList.toggle("active", a.dataset.section === name));
+      $("sectionTitle").textContent = SECTION_TITLES[name] || name;
+      $("sectionSub").textContent = SECTION_SUBS[name] || "";
+      if (name === "inbox") inboxTab("leave");
+    }
+
+    async function start() {
+      try { me = await api("/auth/me"); } catch { clearToken(); return showLanding(); }
+      $("landingView").hidden = true;
+      $("authView").hidden = true;
+      $("appView").hidden = false;
+      $("who").innerHTML =
+        `<div class="u-company">${escapeHtml(me.company_name)}</div>
+         <div class="u-email">${escapeHtml(me.email)}</div>
+         <span class="role-badge">${escapeHtml(me.role)}</span>`;
+      $("companyBadge").textContent = me.company_name;
+
+      const isAdmin = me.role === "admin";
+      const canRecruit = isAdmin || me.role === "hr";
+      // Role-based visibility: admin-only elements, plus elements tagged with data-roles.
+      document.querySelectorAll(".admin-only").forEach(el => el.hidden = !isAdmin);
+      document.querySelectorAll("[data-roles]").forEach(el => {
+        const allowed = el.dataset.roles.split(",").map(s => s.trim());
+        el.hidden = !(isAdmin || allowed.includes(me.role));
+      });
+      $("access").innerHTML = '<option value="public">Public (everyone in the company)</option>' +
+        (isAdmin ? '<option value="restricted">Restricted (admins only)</option>' : '');
+
+      if (isAdmin) { loadUsers(); loadInvites(); loadLogs(); startAdminLive(); }
+      // Recruiting: Admin + HR only (the whole section is gated; load its data for them).
+      if (canRecruit) loadJobs();
+      // News: everyone reads; only admins get the post form.
+      $("createNewsCard").hidden = !isAdmin;
+      if (isAdmin) {
+        const ci = companyInitials();
+        $("composerAvatar").textContent = ci; $("composerAvatar2").textContent = ci;
+        $("composerName").textContent = me.company_name;
+      }
+      loadNews();
+      loadFiles();
+      initMsgPoll();
+      showSection("assistant");
+    }
+    function showAuthView(){ $("landingView").hidden = true; $("appView").hidden = true; $("authView").hidden = false; }
+    function showLanding(){ $("appView").hidden = true; $("authView").hidden = true; $("landingView").hidden = false; initReveal(); }
+    let _revObserver = null;
+    function initReveal(){
+      const els = document.querySelectorAll("#landingView .lv-feat, #landingView .lv-step, #landingView .lv-final, #landingView .lv-section h2, #landingView .lv-section .lead");
+      els.forEach((el, i) => { el.classList.add("reveal"); el.classList.remove("in"); el.style.transitionDelay = ((i % 6) * 0.07) + "s"; });
+      if (_revObserver) _revObserver.disconnect();
+      if (!("IntersectionObserver" in window)) { els.forEach(el => el.classList.add("in")); return; }
+      _revObserver = new IntersectionObserver((entries) => {
+        entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); _revObserver.unobserve(e.target); } });
+      }, { threshold:0.12 });
+      els.forEach(el => _revObserver.observe(el));
+    }
+    function showAuth(tab){ $("landingView").hidden = true; $("appView").hidden = true; $("authView").hidden = false; showTab(tab || "login"); }
+
+    // ---------- documents ----------
+    function showChosen() {
+      const files = Array.from($("file").files);
+      $("fileChosen").textContent = files.length ? `${files.length} file(s) selected: ${files.map(f=>f.name).join(", ")}` : "";
+    }
+    async function uploadFile() {
+      const fileInput = $("file"), hint = $("uploadHint"), btn = $("uploadBtn");
+      const files = Array.from(fileInput.files);
+      if (!files.length) { hint.className="hint err"; hint.textContent="Choose at least one file."; return; }
+      btn.disabled = true; hint.className = "hint";
+      let done = 0, failed = 0;
+      for (const f of files) {
+        hint.textContent = `Uploading ${done+failed+1} of ${files.length}: ${f.name}...`;
+        const form = new FormData(); form.append("file", f); form.append("access_level", $("access").value);
+        try { await api("/upload", { method:"POST", form }); done++; } catch(e){ failed++; }
+      }
+      fileInput.value = ""; $("fileChosen").textContent = ""; btn.disabled = false;
+      hint.textContent = `Uploaded ${done} file(s)` + (failed?`, ${failed} failed`:"") + " — processing...";
+      refreshFilesFor(8);
+    }
+    function refreshFilesFor(times){ loadFiles(); if (times>0) setTimeout(()=>refreshFilesFor(times-1), 1500); }
+    const _statusTag = { ready:"ready", processing:"processing", failed:"failed" };
+    const _fileExt = n => { const m = (n||"").split(".").pop().toUpperCase(); return m.length <= 4 ? m : "DOC"; };
+    async function loadFiles() {
+      try {
+        const files = await api("/uploads");
+        const isAdmin = me && me.role === "admin";
+        // stat tiles
+        const total = files.length;
+        const ready = files.filter(f => f.status === "ready").length;
+        const proc = files.filter(f => f.status === "processing").length;
+        const chunks = files.reduce((a, f) => a + (f.chunks || 0), 0);
+        if ($("docStatTotal")) {
+          $("docStatTotal").textContent = total;
+          $("docStatChunks").textContent = chunks + " chunks embedded";
+          $("docStatReady").textContent = ready;
+          $("docStatProc").textContent = proc;
+        }
+        // table
+        $("fileRows").innerHTML = files.map(f => {
+          const stLabel = f.status === "ready" ? "Synced · Indexed" : (f.status === "failed" ? "Failed" : "Processing…");
+          const del = isAdmin ? `<button class="ghost" onclick="deleteFile(${f.id})">delete</button>` : "";
+          return `<tr>
+            <td><div class="t-main"><span class="t-ic">${_fileExt(f.filename)}</span>${escapeHtml(f.filename)}</div></td>
+            <td><span class="tag ${_statusTag[f.status] || 'processing'}">${stLabel}</span></td>
+            <td class="muted-sm">${f.chunks || 0}</td>
+            <td style="text-align:right">${del}</td>
+          </tr>`;
+        }).join("") || `<tr><td colspan="4"><span class="muted-sm">No documents yet. Upload your first file above.</span></td></tr>`;
+      } catch {}
+    }
+    async function deleteFile(id) {
+      const ok = await confirmModal("This document will be removed from the knowledge base and cannot be undone.",
+        { title:"Delete document?", okText:"Delete" });
+      if (!ok) return;
+      try { await api(`/uploads/${id}`, { method:"DELETE" }); loadFiles(); toast("Document deleted."); }
+      catch(e){ toast(e.message); }
+    }
+
+    // ---------- chat ----------
+    // ---------- Assistant (multi-turn chat over company docs) ----------
+    function askStarter(q) { $("question").value = q; autoGrow($("question")); askQuestion(); }
+    function asKey(e) { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); askQuestion(); } }
+    function resetAssistantChat() {
+      $("asThread").innerHTML = `<div class="ai-empty" id="asEmpty">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <div><strong>Ask your company documents</strong><br>HR, IT, finance, policies — every answer cites its sources. Ask a question or pick a suggestion above.</div></div>`;
+    }
+    function srcHtml(d) {
+      if (!d) return "";
+      const by = d.handled_by ? "Answered by " + d.handled_by : "";
+      const s = (d.sources && d.sources.length) ? "Sources: " + d.sources.join(", ") : "";
+      const line = [by, s].filter(Boolean).join("  •  ");
+      return line ? `<div class="ans-meta">${escapeHtml(line)}</div>` : "";
+    }
+    async function askQuestion() {
+      const btn = $("askBtn"), thread = $("asThread"), ta = $("question"), q = ta.value.trim();
+      if (!q) return;
+      if ($("asEmpty")) $("asEmpty").remove();
+      thread.appendChild(mkRenderMsg("user", escapeHtml(q)));
+      ta.value = ""; autoGrow(ta);
+      const aiMsg = mkRenderMsg("ai", '<span class="skeleton" style="display:block;height:13px;width:90%;margin:8px 0"></span><span class="skeleton" style="display:block;height:13px;width:70%;margin-bottom:8px"></span>');
+      thread.appendChild(aiMsg);
+      thread.scrollTop = thread.scrollHeight;
+      const body = aiMsg.querySelector(".ai-body");
+      const label = btn.innerHTML; btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>Thinking…';
+      try {
+        const headers = { "Content-Type": "application/json" };
+        if (token()) headers["Authorization"] = "Bearer " + token();
+        const res = await fetch("/chat/stream", { method:"POST", headers, body: JSON.stringify({ question:q }) });
+        if (!res.ok || !res.body) {               // fallback to non-streaming
+          const d = await api("/chat", { method:"POST", body:{ question:q }});
+          body.innerHTML = mdLite(d.answer || "") + srcHtml(d);
+        } else {
+          const reader = res.body.getReader(), dec = new TextDecoder();
+          let buf = "", full = "", started = false, meta = null;
+          while (true) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            buf += dec.decode(value, { stream:true });
+            const parts = buf.split("\n\n"); buf = parts.pop();
+            for (const p of parts) {
+              const line = p.trim(); if (!line.startsWith("data:")) continue;
+              let data; try { data = JSON.parse(line.slice(5).trim()); } catch { continue; }
+              if (data.delta != null) {
+                if (!started) { body.innerHTML = ""; started = true; }   // clear skeleton on first token
+                full += data.delta; body.innerHTML = mdLite(full); thread.scrollTop = thread.scrollHeight;
+              } else if (data.done) { meta = data; }
+            }
+          }
+          body.innerHTML = mdLite(full || "(no answer)") + srcHtml(meta);
+        }
+      } catch(e){ body.innerHTML = `<span class="muted-sm" style="color:#B91C1C">Error: ${escapeHtml(e.message)}</span>`; }
+      finally { btn.disabled = false; btn.innerHTML = label; thread.scrollTop = thread.scrollHeight; }
+    }
+
+    // ---------- recruiting ----------
+    let _currentJobId = null, _adminTimer = null;
+    function startAdminLive() {
+      if (_adminTimer) clearInterval(_adminTimer);
+      _adminTimer = setInterval(() => {
+        loadJobs();
+        loadInvites();
+        if (_currentJobId && !$("candidatesArea").hidden) renderCandidates(_currentJobId).catch(()=>{});
+      }, 5000);
+    }
+    function suggestion(score){ if(score>=70) return ["Shortlist","ready"]; if(score>=40) return ["Maybe","processing"]; return ["Reject","failed"]; }
+
+    async function createJob() {
+      const title = $("jobTitle").value.trim(), description = $("jobDesc").value.trim(), hint = $("jobHint");
+      if (!title || !description) { hint.className="hint err"; hint.textContent="Enter a title and description."; return; }
+      try { await api("/jobs", { method:"POST", body:{ title, description }});
+        $("jobTitle").value=""; $("jobDesc").value=""; hint.textContent=""; closeModal("jobModal"); loadJobs(); toast("Role published"); }
+      catch(e){ hint.className="hint err"; hint.textContent=e.message; }
+    }
+    function jobCategory(title) {
+      const t = (title || "").toLowerCase();
+      if (/\b(ai|ml|machine learning|data|research|scientist)\b/.test(t)) return "AI & Data";
+      if (/design|ux|ui|product/.test(t)) return "Product & Design";
+      if (/market|brand|growth|content/.test(t)) return "Marketing";
+      if (/sales|account exec|revenue|go.?to.?market|gtm/.test(t)) return "Go-To-Market";
+      if (/engineer|develop|software|backend|frontend|full.?stack|devops|typescript|python/.test(t)) return "Engineering";
+      if (/hr|people|recruit|talent/.test(t)) return "People & HR";
+      if (/finance|legal|operation|ops/.test(t)) return "Operations";
+      return "General";
+    }
+    const _trendIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M23 6l-9.5 9.5-5-5L1 18 M17 6h6v6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    function funnelHtml(f) {
+      f = f || { applied: 0, screen: 0, interview: 0, offer: 0 };
+      return `<div class="funnel-cell"><div class="f-n">${f.applied}</div><div class="f-l">Applied</div></div>
+        <div class="funnel-cell"><div class="f-n">${f.screen}</div><div class="f-l">Screen</div></div>
+        <div class="funnel-cell interview"><div class="f-n">${f.interview}</div><div class="f-l">Interview</div></div>
+        <div class="funnel-cell offer"><div class="f-n">${f.offer}</div><div class="f-l">Offer</div></div>`;
+    }
+    let _jobs = [];
+    async function loadJobs() {
+      try {
+        const jobs = await api("/jobs");
+        _jobs = jobs;
+        const isAdmin = me && (me.role === "admin" || me.role === "hr");
+        // ---- stat tiles ----
+        const active = jobs.filter(j => j.is_open).length;
+        const applicants = jobs.reduce((a, j) => a + (j.candidates || 0), 0);
+        const shortlist = jobs.reduce((a, j) => a + ((j.funnel && j.funnel.interview) || 0), 0);
+        const withC = jobs.filter(j => (j.candidates || 0) > 0);
+        const matchAvg = withC.length ? Math.round(withC.reduce((a, j) => a + (j.top_score || 0), 0) / withC.length) : 0;
+        if ($("raActive")) {
+          $("raActive").textContent = active;
+          $("raActiveSub").textContent = jobs.length + " total · " + active + " open";
+          $("raApplicants").textContent = applicants;
+          $("raShortlist").textContent = shortlist;
+          $("raMatch").textContent = withC.length ? matchAvg + "%" : "—";
+        }
+        // ---- job cards ----
+        $("jobGrid").innerHTML = jobs.map(j => {
+          const f = j.funnel || { applied: j.candidates || 0, screen: 0, interview: 0, offer: 0 };
+          const match = j.top_score
+            ? `<span class="match-badge">${_trendIcon} ${j.top_score}% AI Top Match</span>`
+            : `<span class="muted-sm" style="font-size:12px">No matches yet</span>`;
+          const closed = j.is_open ? "" : `<span class="tag failed" style="margin-left:8px">closed</span>`;
+          return `<div class="job-card" style="cursor:pointer" onclick="openJobDetail(${j.id})" title="Click for full details">
+            <div class="job-top"><span class="job-cat">${escapeHtml(jobCategory(j.title))}</span><span>${match}${closed}</span></div>
+            <div class="job-title">${escapeHtml(j.title)}</div>
+            <div class="job-desc">${escapeHtml(j.description || "")}</div>
+            <div class="job-foot">
+              <span class="job-count">${j.candidates} Candidate${j.candidates === 1 ? "" : "s"}</span>
+              <button class="job-link" onclick="event.stopPropagation(); viewCandidates(${j.id})">View JD &amp; Pipeline →</button>
+            </div>
+            <div class="funnel">${funnelHtml(f)}</div>
+          </div>`;
+        }).join("") || `<div class="muted-sm" style="grid-column:1/-1">No jobs yet. Click “Post New Job” to create your first role.</div>`;
+      } catch {}
+    }
+    function copyLink(code) {
+      const link = location.origin + "/apply/" + code;
+      if (navigator.clipboard) navigator.clipboard.writeText(link).then(()=>toast("Apply link copied to clipboard")).catch(()=>toast(link));
+      else toast(link);
+    }
+    async function toggleJob(id, isOpen) {
+      try { await api(`/jobs/${id}/${isOpen?'close':'open'}`, { method:"POST" }); loadJobs(); }
+      catch(e){ toast(e.message); }
+    }
+    async function renderCandidates(id) {
+      const data = await api(`/jobs/${id}/candidates`);
+      $("candidatesTitle").innerHTML =
+        `Candidates — ${escapeHtml(data.job.title)} <span class="muted-sm" style="font-weight:400">(ranked, live)</span>
+         <button class="ghost" style="margin-left:auto" onclick="refreshCandidates()">refresh</button>`;
+      $("candidatesTitle").style.justifyContent = "flex-start";
+      $("candidateList").innerHTML = data.candidates.map(c => {
+        if (c.status !== "scored") {
+          return `<li><span>${escapeHtml(c.name)}</span><span class="tag ${c.status==='failed'?'failed':'processing'}">${c.status}</span></li>`;
+        }
+        const matched = (c.matched_skills||[]).join(", ") || "-";
+        const missing = (c.missing_skills||[]).join(", ") || "-";
+        const [label, cls] = suggestion(c.score);
+        return `<li><span><b>${escapeHtml(c.name)}</b> — ${escapeHtml(c.email)} &nbsp;<span class="tag ${cls}">${label}</span><br>
+          <span class="muted-sm">matched: ${escapeHtml(matched)} · missing: ${escapeHtml(missing)}</span><br>
+          <span class="muted-sm" style="color:#475569">${escapeHtml(c.summary||"")}</span></span>
+          <span class="score">${c.score}</span></li>`;
+      }).join("") || "<li><span class='muted-sm'>No applicants yet.</span></li>";
+    }
+    function openJobDetail(id) {
+      const j = _jobs.find(x => x.id === id); if (!j) return;
+      const isAdmin = me && (me.role === "admin" || me.role === "hr");
+      $("jvCat").textContent = jobCategory(j.title);
+      $("jvStatus").innerHTML = j.is_open ? '<span class="tag ready">open</span>' : '<span class="tag failed">closed</span>';
+      $("jvTitle").textContent = j.title;
+      $("jvMatch").innerHTML = j.top_score
+        ? `<span class="match-badge" style="font-size:13px">${_trendIcon} ${j.top_score}% AI top match</span> &nbsp;·&nbsp; ${j.candidates} candidate${j.candidates === 1 ? "" : "s"}`
+        : `${j.candidates} candidate${j.candidates === 1 ? "" : "s"} · no AI matches yet`;
+      $("jvFunnel").innerHTML = funnelHtml(j.funnel);
+      $("jvDesc").textContent = j.description || "(no description)";
+      // actions
+      $("jvCopy").onclick = () => copyLink(j.apply_code);
+      $("jvToggle").textContent = j.is_open ? "Close role" : "Reopen role";
+      $("jvToggle").onclick = () => { toggleJob(j.id, j.is_open); closeModal("jobViewModal"); };
+      $("jvPipeline").onclick = () => { closeModal("jobViewModal"); viewCandidates(j.id); };
+      $("jvDelete").hidden = !isAdmin;
+      $("jvDelete").onclick = () => deleteJob(j.id, j.title);
+      openModal("jobViewModal");
+    }
+    async function deleteJob(id, title) {
+      const ok = await confirmModal(
+        `“${title}” and all of its candidates will be permanently deleted. This cannot be undone.`,
+        { title: "Delete this role?", okText: "Delete role" });
+      if (!ok) return;
+      try {
+        await api(`/jobs/${id}`, { method: "DELETE" });
+        closeModal("jobViewModal");
+        if (_currentJobId === id) $("candidatesArea").hidden = true;
+        loadJobs(); toast("Role deleted.");
+      } catch (e) { toast(e.message); }
+    }
+    function viewCandidates(id) {
+      _currentJobId = id; $("candidatesArea").hidden = false;
+      renderCandidates(id).catch(e => toast(e.message));
+      $("candidatesArea").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+    function refreshCandidates(){ if (_currentJobId) renderCandidates(_currentJobId).catch(()=>{}); }
+
+    // ---------- team ----------
+    async function sendInvite() {
+      const email = $("invEmail").value.trim(), role = $("invRole").value, box = $("inviteResult");
+      try {
+        const d = await api("/auth/invite", { method:"POST", body:{ email, role }});
+        const link = location.origin + "/?invite=" + d.invite_token;
+        box.hidden = false; box.className = "invite-link";
+        box.innerHTML = (d.emailed
+          ? `✅ Invitation email sent to <b>${escapeHtml(d.email)}</b> (${d.role}).`
+          : `Invite created for <b>${escapeHtml(d.email)}</b> (${d.role}). Email isn't set up, so share this link:`)
+          + `<br>${link}`;
+        toast(d.emailed ? "Invitation email sent" : "Invite link created");
+        $("invEmail").value = ""; loadInvites();
+      } catch(e){ box.hidden = false; box.className="invite-link err"; box.textContent = e.message; }
+    }
+
+    async function loadInvites() {
+      try {
+        const rows = await api("/auth/invites");
+        const cls = s => s === "accepted" ? "ready" : (s === "declined" ? "failed" : "processing");
+        const pending = rows.filter(i => i.status === "pending").length;
+        if ($("teamStatPending")) $("teamStatPending").textContent = pending;
+        $("inviteRows").innerHTML = rows.map(i =>
+          `<tr><td class="muted-sm">${escapeHtml(i.email)}</td><td><span class="tag ${i.role}">${i.role}</span></td>
+           <td style="text-align:right"><span class="tag ${cls(i.status)}">${i.status}</span></td></tr>`
+        ).join("") || `<tr><td colspan="3"><span class="muted-sm">No invitations yet.</span></td></tr>`;
+      } catch {}
+    }
+    async function loadUsers() {
+      try {
+        const users = await api("/auth/users");
+        // stat tiles
+        const admins = users.filter(u => u.role === "admin").length;
+        if ($("teamStatMembers")) {
+          $("teamStatMembers").textContent = users.length;
+          $("teamStatAdmins").textContent = admins;
+          const counts = {};
+          users.forEach(u => counts[u.role] = (counts[u.role] || 0) + 1);
+          $("teamStatBreakdown").textContent = Object.entries(counts).map(([r, n]) => `${n} ${r}`).join(" · ");
+        }
+        const initials = e => e.slice(0, 2).toUpperCase();
+        $("userRows").innerHTML = users.map(u => {
+          const other = u.email !== me.email;
+          const roles = ["staff", "hr", "marketing", "admin"];
+          if (!roles.includes(u.role)) roles.unshift(u.role);   // keep legacy roles (e.g. employee)
+          const sel = other
+            ? `<select class="role-sel" onchange="setRole('${u.email}', this.value)">` +
+              roles.map(r => `<option value="${r}" ${u.role === r ? "selected" : ""}>${r}</option>`).join("") +
+              `</select>`
+            : `<span class="tag ${u.role}">${u.role}</span>`;
+          const name = u.email.split("@")[0];
+          const you = other ? "" : ` <span class="muted-sm">(you)</span>`;
+          return `<tr>
+            <td><div class="t-main"><span class="t-ic">${initials(u.email)}</span>${escapeHtml(name)}${you}</div></td>
+            <td class="muted-sm">${escapeHtml(u.email)}</td>
+            <td>${sel}</td>
+            <td style="text-align:right"><span class="tag ready">active</span></td>
+          </tr>`;
+        }).join("") || `<tr><td colspan="4"><span class="muted-sm">No teammates yet.</span></td></tr>`;
+      } catch {}
+    }
+    async function setRole(email, role) {
+      try { await api("/auth/set-role", { method:"POST", body:{ email, role }}); loadUsers(); toast("Role updated."); }
+      catch(e){ toast(e.message); }
+    }
+
+    // ---------- activity ----------
+    async function loadLogs() {
+      try {
+        const rows = await api("/logs");
+        $("logList").innerHTML = rows.map(r => {
+          const who = r.blocked ? "Guardrail" : r.handled_by;
+          const flags = [r.blocked?"blocked":"", r.verified?"":"unverified", r.redacted?"redacted":""].filter(Boolean).join(" ");
+          return `<li><span>${escapeHtml(r.question).slice(0,70)}<br><span class="muted-sm">${escapeHtml(who)} · ${r.sources} source(s) ${flags}</span></span>
+            <span class="tag ready">${r.latency_ms} ms</span></li>`;
+        }).join("") || "<li><span class='muted-sm'>No activity yet.</span></li>";
+      } catch {}
+    }
+
+    // ---------- news / announcements ----------
+    let _news = [], _newsEditId = null;
+
+    function showChosenImg() {
+      const f = $("annImage").files[0];
+      if (f) { $("annPreviewImg").src = URL.createObjectURL(f); $("annPreview").hidden = false; }
+      else { $("annPreview").hidden = true; }
+    }
+    function clearImage() { $("annImage").value = ""; $("annPreview").hidden = true; }
+    function expandComposer() { $("composerCollapsed").hidden = true; $("composerExpand").hidden = false; $("annTitle").focus(); }
+    function collapseComposer() { $("composerExpand").hidden = true; $("composerCollapsed").hidden = false; }
+
+    function companyInitials() {
+      const n = (me && me.company_name || "KE").trim();
+      const parts = n.split(/\s+/);
+      return ((parts[0][0] || "") + (parts[1] ? parts[1][0] : "")).toUpperCase();
+    }
+
+    async function loadNews() {
+      try {
+        _news = await api("/announcements");
+        const isAdmin = me && me.role === "admin";
+        const company = me ? me.company_name : "";
+        const init = companyInitials();
+        $("newsList").innerHTML = _news.map(a => {
+          const date = a.created_at ? new Date(a.created_at).toLocaleString() : "";
+          const actions = isAdmin ? `<div class="post-actions">
+            <button class="ghost" onclick="editNews(${a.id})">edit</button>
+            <button class="ghost" onclick="deleteNews(${a.id})">delete</button></div>` : "";
+          const img = a.has_image ? `<img class="post-photo" id="annimg-${a.id}" alt="">` : "";
+          return `<div class="post">
+            <div class="post-head">
+              <div class="avatar">${escapeHtml(init)}</div>
+              <div class="post-who"><div class="post-name">${escapeHtml(company)}</div>
+                <div class="post-meta">${escapeHtml(date)}</div></div>
+              ${actions}
+            </div>
+            <div class="post-content">
+              <div class="post-title">${escapeHtml(a.title)}</div>
+              <div class="post-body" onclick="this.classList.toggle('expanded')" title="Click to expand / collapse">${escapeHtml(a.body || "")}</div>
+            </div>${img}
+          </div>`;
+        }).join("") || "<div class='muted-sm'>No announcements yet.</div>";
+        _news.filter(a => a.has_image).forEach(loadNewsImage);
+        loadNewsSidebar();
+      } catch {}
+    }
+
+    async function loadNewsSidebar() {
+      // Pinned & vital updates = upcoming company events
+      try {
+        const events = (await api("/events")) || [];
+        const upcoming = events
+          .filter(e => e.event_date)
+          .sort((a, b) => (a.event_date || "").localeCompare(b.event_date || ""))
+          .slice(0, 4);
+        const el = $("sidePinned");
+        if (el) el.innerHTML = upcoming.map(e => `<div class="side-item">
+            <span class="si-ic">📅</span>
+            <div><div class="si-title">${escapeHtml(e.title)}</div>
+              <div class="si-sub">${escapeHtml(e.event_date || "")}</div></div>
+          </div>`).join("") || "<div class='muted-sm'>No upcoming events.</div>";
+      } catch {}
+      // Trending tags from announcement text (fallback to suggestions)
+      const counts = {};
+      (_news || []).forEach(a => {
+        const text = (a.title || "") + " " + (a.body || "");
+        (text.match(/#[A-Za-z0-9_]+/g) || []).forEach(t => { counts[t] = (counts[t] || 0) + 1; });
+      });
+      let tags = Object.entries(counts).sort((a, b) => b[1] - a[1]).map(x => x[0]).slice(0, 8);
+      if (!tags.length) tags = ["#CompanyUpdate", "#Leadership", "#Culture", "#Milestone", "#Team"];
+      const te = $("sideTags");
+      if (te) te.innerHTML = tags.map(t => `<span class="tag-chip">${escapeHtml(t)}</span>`).join("");
+    }
+
+    async function loadNewsImage(a) {
+      try {
+        const res = await fetch(`/announcements/${a.id}/image`, { headers: { Authorization: "Bearer " + token() } });
+        if (!res.ok) return;
+        const el = document.getElementById("annimg-" + a.id);
+        if (el) el.src = URL.createObjectURL(await res.blob());
+      } catch {}
+    }
+
+    async function postNews() {
+      const title = $("annTitle").value.trim(), body = $("annBody").value, hint = $("annHint"), btn = $("annSubmit");
+      if (!title) { hint.className = "hint err"; hint.textContent = "Title is required."; return; }
+      const isEdit = !!_newsEditId;
+      const form = new FormData();
+      form.append("title", title); form.append("body", body);
+      if ($("annImage").files[0]) form.append("image", $("annImage").files[0]);
+      btn.disabled = true; hint.className = "hint"; hint.textContent = isEdit ? "Updating..." : "Posting...";
+      try {
+        await api(isEdit ? `/announcements/${_newsEditId}` : "/announcements", { method: "POST", form });
+        cancelEdit(); toast(isEdit ? "Announcement updated" : "Announcement posted"); loadNews();
+      } catch (e) { hint.className = "hint err"; hint.textContent = e.message; }
+      finally { btn.disabled = false; }
+    }
+
+    function editNews(id) {
+      const a = _news.find(x => x.id === id); if (!a) return;
+      _newsEditId = id;
+      $("annTitle").value = a.title; $("annBody").value = a.body || "";
+      clearImage();
+      $("newsFormTitle").textContent = "Editing announcement";
+      $("annSubmit").textContent = "Update";
+      expandComposer();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function cancelEdit() {
+      _newsEditId = null;
+      $("annTitle").value = ""; $("annBody").value = ""; clearImage();
+      $("newsFormTitle").textContent = "New announcement";
+      $("annSubmit").textContent = "Post"; $("annHint").textContent = "";
+      collapseComposer();
+    }
+
+    async function deleteNews(id) {
+      const ok = await confirmModal("This announcement will be permanently deleted.",
+        { title: "Delete announcement?", okText: "Delete" });
+      if (!ok) return;
+      try { await api(`/announcements/${id}`, { method: "DELETE" }); toast("Announcement deleted"); loadNews(); }
+      catch (e) { toast(e.message); }
+    }
+
+    // ---------- inbox: tabs ----------
+    function inboxTab(name) {
+      ["leave", "messages", "events"].forEach(n => {
+        $("ib-" + n).hidden = n !== name;
+        $("ibtab-" + n).classList.toggle("active", n === name);
+      });
+      if (name === "leave") { loadMyLeave(); if (me.role === "admin") loadLeaveInbox(); }
+      if (name === "messages") loadContacts();
+      if (name === "events") loadEvents();
+    }
+
+    // ---------- inbox: leave ----------
+    function leaveTag(s) { return s === "approved" ? "ready" : (s === "denied" ? "failed" : "processing"); }
+    async function submitLeave() {
+      const hint = $("lvHint");
+      const body = { leave_type: $("lvType").value, start_date: $("lvStart").value, end_date: $("lvEnd").value, reason: $("lvReason").value };
+      if (!body.start_date || !body.end_date) { hint.className = "hint err"; hint.textContent = "Pick start and end dates."; return; }
+      try {
+        await api("/leave", { method: "POST", body });
+        hint.textContent = ""; $("lvReason").value = ""; $("lvStart").value = ""; $("lvEnd").value = "";
+        closeModal("leaveModal"); loadMyLeave(); if (me.role === "admin") loadLeaveInbox(); toast("Leave request sent");
+      } catch (e) { hint.className = "hint err"; hint.textContent = e.message; }
+    }
+    async function loadMyLeave() {
+      try {
+        const rows = await api("/leave/mine");
+        $("myLeaveList").innerHTML = rows.map(r =>
+          `<li><span>${escapeHtml(r.leave_type)} · ${escapeHtml(r.start_date)} → ${escapeHtml(r.end_date)}
+            ${r.admin_note ? `<br><span class="muted-sm">Note: ${escapeHtml(r.admin_note)}</span>` : ""}</span>
+            <span class="tag ${leaveTag(r.status)}">${r.status}</span></li>`
+        ).join("") || "<li><span class='muted-sm'>No requests yet.</span></li>";
+      } catch {}
+    }
+    async function loadLeaveInbox() {
+      try {
+        const rows = await api("/leave");
+        $("leaveInbox").innerHTML = rows.map(r => {
+          const actions = r.status === "pending"
+            ? `<span style="display:flex;gap:6px"><button class="ghost" onclick="decideLeave(${r.id},'approved')">approve</button><button class="ghost" onclick="decideLeave(${r.id},'denied')">deny</button></span>`
+            : `<span class="tag ${leaveTag(r.status)}">${r.status}</span>`;
+          return `<li><span><b>${escapeHtml(r.user_email)}</b> · ${escapeHtml(r.leave_type)}<br>
+            <span class="muted-sm">${escapeHtml(r.start_date)} → ${escapeHtml(r.end_date)}${r.reason ? " · " + escapeHtml(r.reason) : ""}</span></span>${actions}</li>`;
+        }).join("") || "<li><span class='muted-sm'>No requests.</span></li>";
+      } catch {}
+    }
+    async function decideLeave(id, decision) {
+      try { await api(`/leave/${id}/decision`, { method: "POST", body: { decision, note: "" } }); loadLeaveInbox(); toast("Request " + decision); }
+      catch (e) { toast(e.message); }
+    }
+
+    // ---------- inbox: messages ----------
+    let _activeContact = null, _unread = {}, _lastMsgId = 0, _msgTimer = null;
+    let _contacts = [], _convFilter = "all";
+    const _ini = e => (e || "").slice(0, 2).toUpperCase();
+    const _nameOf = e => (e || "").split("@")[0];
+    function setConvFilter(f) {
+      _convFilter = f;
+      ["all", "unread"].forEach(x => $("pill-" + x) && $("pill-" + x).classList.toggle("sel", x === f));
+      loadContacts();
+    }
+    async function loadContacts() {
+      try {
+        const rows = await api("/messages/contacts");
+        _contacts = rows;
+        const q = ($("convSearch") && $("convSearch").value || "").toLowerCase();
+        let list = rows.filter(c => c.email.toLowerCase().includes(q));
+        if (_convFilter === "unread") list = list.filter(c => (_unread[c.id] || 0) > 0);
+        $("contactList").innerHTML = list.map(c => {
+          const u = _unread[c.id] || 0;
+          const badge = u > 0 ? `<span class="nav-badge">${u}</span>` : "";
+          const active = _activeContact && _activeContact.id === c.id ? "active" : "";
+          return `<li class="conv ${active}" onclick="openThread(${c.id},'${escapeHtml(c.email)}')">
+            <div class="ava">${_ini(c.email)}<span class="dot"></span></div>
+            <div class="conv-mid"><div class="conv-name">${escapeHtml(_nameOf(c.email))}</div>
+              <div class="conv-prev">${escapeHtml(c.email)}</div></div>
+            <div class="conv-end"><span class="tag ${c.role === 'admin' ? 'admin' : c.role}">${c.role}</span>${badge}</div>
+          </li>`;
+        }).join("") || "<li style='padding:16px 8px'><span class='muted-sm'>No conversations found.</span></li>";
+      } catch {}
+    }
+    function renderProfile(c) {
+      if (!c) return;
+      $("profileCard").innerHTML = `
+        <div class="ava lg">${_ini(c.email)}<span class="dot"></span></div>
+        <div class="p-name">${escapeHtml(_nameOf(c.email))}</div>
+        <div class="p-email">${escapeHtml(c.email)}</div>
+        <span class="tag ${c.role === 'admin' ? 'admin' : c.role} p-role">${c.role}</span>
+        <div class="p-meta">
+          <div class="p-row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 5L2 7" stroke-linecap="round" stroke-linejoin="round"/></svg> ${escapeHtml(c.email)}</div>
+          <div class="p-row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2 M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z" stroke-linecap="round" stroke-linejoin="round"/></svg> Role: ${c.role}</div>
+        </div>
+        <a class="p-link" onclick="inboxTab('leave')">View leave requests →</a>`;
+    }
+    async function openThread(id, email) {
+      const c = _contacts.find(x => x.id === id) || { id, email, role: "staff" };
+      _activeContact = { id, email, role: c.role };
+      _unread[id] = 0; renderMsgBadges();
+      $("chatHead").hidden = false;
+      $("chatAva").firstChild.textContent = _ini(email);
+      $("threadTitle").textContent = _nameOf(email);
+      $("chatSub").innerHTML = `<span class="online-dot"></span> Online · ${c.role}`;
+      $("msgCompose").hidden = false;
+      renderProfile(c);
+      loadContacts();
+      await renderThread();
+    }
+
+    // ---------- live messages: polling + notifications ----------
+    function renderMsgBadges() {
+      const n = Object.values(_unread).reduce((a, b) => a + b, 0);
+      ["inboxBadge", "msgBadge"].forEach(id => {
+        const el = $(id); if (!el) return;
+        if (n > 0) { el.hidden = false; el.textContent = n > 99 ? "99+" : n; } else el.hidden = true;
+      });
+    }
+    function osNotify(from, body) {
+      try {
+        if (window.Notification && Notification.permission === "granted")
+          new Notification("New message from " + from, { body: (body || "").slice(0, 120) });
+      } catch {}
+    }
+    async function initMsgPoll() {
+      try {
+        if (window.Notification && Notification.permission === "default") Notification.requestPermission();
+      } catch {}
+      try { const rows = await api("/messages/inbound?after_id=0"); _lastMsgId = rows.length ? rows[rows.length - 1].id : 0; }
+      catch { _lastMsgId = 0; }
+      if (_msgTimer) clearInterval(_msgTimer);
+      _msgTimer = setInterval(pollMessages, 5000);
+    }
+    async function pollMessages() {
+      let rows;
+      try { rows = await api("/messages/inbound?after_id=" + _lastMsgId); } catch { return; }
+      if (!rows.length) return;
+      _lastMsgId = rows[rows.length - 1].id;
+      const onMessages = !$("sec-inbox").hidden && !$("ib-messages").hidden;
+      rows.forEach(m => {
+        const viewing = onMessages && _activeContact && _activeContact.id === m.sender_id;
+        if (!viewing) {
+          _unread[m.sender_id] = (_unread[m.sender_id] || 0) + 1;
+          toast("💬 New message from " + m.sender_email);
+          osNotify(m.sender_email, m.body);
+        }
+      });
+      renderMsgBadges();
+      if (onMessages && _activeContact) renderThread();
+      if (onMessages) loadContacts();
+    }
+    async function renderThread() {
+      if (!_activeContact) return;
+      try {
+        const msgs = await api(`/messages/thread/${_activeContact.id}`);
+        const box = $("threadBox");
+        const divider = msgs.length ? `<div class="day-divider"><span>Today</span></div>` : "";
+        box.innerHTML = divider + (msgs.map(m => `<div class="bubble ${m.from_me ? 'me' : 'them'}">${escapeHtml(m.body)}</div>`).join("")
+          || "<div class='muted-sm'>No messages yet. Say hi!</div>");
+        box.scrollTop = box.scrollHeight;
+      } catch {}
+    }
+    async function sendMessage() {
+      if (!_activeContact) return;
+      const inp = $("msgInput"), body = inp.value.trim(); if (!body) return;
+      inp.value = "";
+      try { await api("/messages", { method: "POST", body: { to_user_id: _activeContact.id, body } }); renderThread(); }
+      catch (e) { toast(e.message); }
+    }
+
+    // ---------- inbox: events ----------
+    async function submitEvent() {
+      const hint = $("evHint"), title = $("evTitle").value.trim();
+      if (!title) { hint.className = "hint err"; hint.textContent = "Title is required."; return; }
+      try {
+        await api("/events", { method: "POST", body: { title, description: $("evDesc").value, event_date: $("evDate").value } });
+        $("evTitle").value = ""; $("evDesc").value = ""; $("evDate").value = ""; hint.textContent = "";
+        closeModal("eventModal"); loadEvents(); toast("Event created");
+      } catch (e) { hint.className = "hint err"; hint.textContent = e.message; }
+    }
+    async function loadEvents() {
+      try {
+        const rows = await api("/events");
+        $("eventList").innerHTML = rows.map(e => {
+          const d = e.event_date ? `<span class="muted-sm"> · ${escapeHtml(e.event_date)}</span>` : "";
+          const choices = ["yes", "maybe", "no"].map(ch =>
+            `<button class="vote-btn ${e.my_vote === ch ? 'sel' : ''}" onclick="voteEvent(${e.id},'${ch}')">${ch[0].toUpperCase() + ch.slice(1)} (${(e.tally && e.tally[ch]) || 0})</button>`
+          ).join("");
+          return `<div class="event-item"><div><b>${escapeHtml(e.title)}</b>${d}</div>
+            ${e.description ? `<div class="muted-sm" style="margin-top:4px;white-space:pre-wrap">${escapeHtml(e.description)}</div>` : ""}
+            <div class="vote-row">${choices}</div></div>`;
+        }).join("") || "<div class='muted-sm'>No events yet.</div>";
+      } catch {}
+    }
+    async function voteEvent(id, choice) {
+      try { await api(`/events/${id}/vote`, { method: "POST", body: { choice } }); loadEvents(); }
+      catch (e) { toast(e.message); }
+    }
+
+    // ---------- marketing ----------
+    function marketingTab(name) {
+      ["plan", "ask"].forEach(n => {
+        $("mk-" + n).hidden = n !== name;
+        $("mktab-" + n).classList.toggle("active", n === name);
+      });
+    }
+    // tiny Markdown -> HTML (headings, bold, bullet lists, paragraphs)
+    function mdLite(md) {
+      const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+      const inline = s => esc(s)
+        .replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>")
+        .replace(/`(.+?)`/g,"<code>$1</code>")
+        .replace(/&lt;br\s*\/?&gt;/gi,"<br>");                 // honor <br> from the model
+      const lines = (md || "").split("\n"); let html = "", inList = false;
+      const closeList = () => { if (inList) { html += "</ul>"; inList = false; } };
+      const isRow = l => /^\|.*\|$/.test(l);
+      const isSep = l => /^\|[\s:|-]+\|$/.test(l) && l.includes("-");
+      const cells = l => l.replace(/^\||\|$/g,"").split("|").map(c => c.trim());
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i].trim();
+        if (!line) { closeList(); continue; }
+        // Markdown table: a header row followed by a |---|---| separator
+        if (isRow(line) && i + 1 < lines.length && isSep(lines[i + 1].trim())) {
+          closeList();
+          const head = cells(line);
+          let t = "<table><thead><tr>" + head.map(c => "<th>" + inline(c) + "</th>").join("") + "</tr></thead><tbody>";
+          i += 2;
+          while (i < lines.length && isRow(lines[i].trim())) {
+            t += "<tr>" + cells(lines[i].trim()).map(c => "<td>" + inline(c) + "</td>").join("") + "</tr>";
+            i++;
+          }
+          i--;
+          html += t + "</tbody></table>";
+          continue;
+        }
+        if (/^(-{3,}|\*{3,}|_{3,})$/.test(line)) { closeList(); continue; }   // horizontal rule -> skip
+        let m;
+        if ((m = line.match(/^###\s+(.*)/))) { closeList(); html += "<h3>" + inline(m[1]) + "</h3>"; }
+        else if ((m = line.match(/^##\s+(.*)/))) { closeList(); html += "<h2>" + inline(m[1]) + "</h2>"; }
+        else if ((m = line.match(/^#\s+(.*)/))) { closeList(); html += "<h1>" + inline(m[1]) + "</h1>"; }
+        else if ((m = line.match(/^\d+\.\s+(.*)/))) { if (!inList) { html += "<ul>"; inList = true; } html += "<li>" + inline(m[1]) + "</li>"; }
+        else if ((m = line.match(/^[-*]\s+(.*)/))) { if (!inList) { html += "<ul>"; inList = true; } html += "<li>" + inline(m[1]) + "</li>"; }
+        else { closeList(); html += "<p>" + inline(line) + "</p>"; }
+      }
+      closeList();
+      return html;
+    }
+    let _lastPlan = "";
+    async function generatePlan() {
+      const btn = $("mkPlanBtn"), hint = $("mkPlanHint"), out = $("mkPlanOut"), card = $("mkPlanResultCard");
+      const product = $("mkProduct").value.trim();
+      if (!product) { hint.className = "hint err"; hint.textContent = "Please enter what you want to promote."; return; }
+      const label = btn.innerHTML;
+      btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>Researching & planning…';
+      hint.className = "hint"; hint.textContent = "";
+      card.hidden = false;
+      out.innerHTML = '<span class="skeleton" style="display:block;height:14px;width:95%;margin-bottom:8px"></span><span class="skeleton" style="display:block;height:14px;width:85%;margin-bottom:8px"></span><span class="skeleton" style="display:block;height:14px;width:70%"></span>';
+      try {
+        const d = await api("/marketing/plan", { method:"POST", body:{
+          product, goal:$("mkGoal").value.trim(), audience:$("mkAudience").value.trim(),
+          budget:$("mkBudget").value.trim(), notes:$("mkNotes").value.trim() }});
+        _lastPlan = d.plan || "";
+        out.innerHTML = mdLite(_lastPlan);
+      } catch(e){ out.innerHTML = ""; hint.className = "hint err"; hint.textContent = e.message; }
+      finally { btn.disabled = false; btn.innerHTML = label; }
+    }
+    function copyPlan() {
+      if (!_lastPlan) return;
+      navigator.clipboard.writeText(_lastPlan).then(() => toast("Plan copied")).catch(() => toast("Copy failed"));
+    }
+    // ---------- Marketing Research AI (multi-turn chat) ----------
+    let _mkHistory = [];   // [{role:"user"|"assistant", content}]
+    function autoGrow(el) { el.style.height = "auto"; el.style.height = Math.min(el.scrollHeight, 140) + "px"; }
+    function mkKey(e) { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); askMarketing(); } }
+    function resetMarketingChat() {
+      _mkHistory = [];
+      $("mkThread").innerHTML = `<div class="ai-empty" id="mkEmpty">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <div><strong>Ask anything about marketing</strong><br>Strategy, trends, channels, copywriting, branding, metrics — it remembers the conversation, so you can ask follow-ups.</div></div>`;
+    }
+    const _aiAvatarIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 2v4 M12 18v4 M4.9 4.9l2.8 2.8 M16.3 16.3l2.8 2.8 M2 12h4 M18 12h4 M4.9 19.1l2.8-2.8 M16.3 7.7l2.8-2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    function mkRenderMsg(role, html) {
+      const myi = ((typeof me !== "undefined" && me && me.email) ? me.email : "me").slice(0, 2).toUpperCase();
+      const div = document.createElement("div");
+      div.className = "ai-msg " + (role === "user" ? "user" : "ai");
+      div.innerHTML = role === "user"
+        ? `<div class="ai-ava-s user">${myi}</div><div class="ai-body">${html}</div>`
+        : `<div class="ai-ava-s ai">${_aiAvatarIcon}</div><div class="ai-body md-out">${html}</div>`;
+      return div;
+    }
+    async function askMarketing() {
+      const btn = $("mkAskBtn"), thread = $("mkThread"), ta = $("mkQ"), q = ta.value.trim();
+      if (!q) return;
+      if ($("mkEmpty")) $("mkEmpty").remove();
+      // user bubble
+      thread.appendChild(mkRenderMsg("user", escapeHtml(q)));
+      ta.value = ""; autoGrow(ta);
+      // AI placeholder with typing skeleton
+      const aiMsg = mkRenderMsg("ai", '<span class="skeleton" style="display:block;height:13px;width:90%;margin:8px 0"></span><span class="skeleton" style="display:block;height:13px;width:70%;margin-bottom:8px"></span>');
+      thread.appendChild(aiMsg);
+      thread.scrollTop = thread.scrollHeight;
+      const label = btn.innerHTML; btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>Thinking…';
+      const body = aiMsg.querySelector(".ai-body");
+      try {
+        const d = await api("/marketing/ask", { method: "POST", body: { question: q, history: _mkHistory } });
+        const answer = d.answer || "";
+        body.innerHTML = mdLite(answer);
+        _mkHistory.push({ role: "user", content: q }, { role: "assistant", content: answer });
+      } catch (e) {
+        body.innerHTML = `<span class="muted-sm" style="color:#B91C1C">${escapeHtml(e.message)}</span>`;
+      } finally {
+        btn.disabled = false; btn.innerHTML = label;
+        thread.scrollTop = thread.scrollHeight;
+      }
+    }
+
+    // ---------- init ----------
+    (function init() {
+      $("invToken").addEventListener("blur", previewInvite);
+      const invite = new URLSearchParams(location.search).get("invite");
+      if (invite) { showAuthView(); showTab("invite"); $("invToken").value = invite; previewInvite(); return; }
+      if (token()) start(); else showLanding();
+    })();
+  </script>
+</body>
+</html>

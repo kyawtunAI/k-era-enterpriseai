@@ -1,0 +1,42 @@
+NovaTech Solutions — Demo Questions & Correct Answers
+(Use these to test the Knowledge Assistant after uploading the 3 company documents.)
+
+====================================================================
+QUESTION 1 — EASY (a direct fact)
+====================================================================
+Ask: "How many paid vacation days do full-time employees get per year?"
+
+CORRECT ANSWER:
+Full-time employees get 20 paid vacation days per year, and up to 5 unused days can be
+carried over to the next year.
+Source: HR Policy (section 4).
+
+Why it's easy: the answer is a single fact stated directly in one place.
+
+====================================================================
+QUESTION 2 — HARD (needs combining two rules + reasoning)
+====================================================================
+Ask: "I joined NovaTech two weeks ago and I want to work remotely 4 days a week.
+Is that allowed?"
+
+CORRECT ANSWER:
+No. New employees are on probation for their first 3 months, and during probation remote
+work is limited to a maximum of 2 days per week. (Even after probation, remote work is only
+up to 3 days per week — working 4 days remotely or fully remote would need Director
+approval.)
+Source: HR Policy (section 2 Probation + section 3 Remote Work).
+
+Why it's hard: the answer is not a single sentence. The assistant must combine the
+probation rule and the remote-work rule, and realize the person is still in probation.
+
+====================================================================
+QUESTION 3 — UNANSWERABLE (NOT in the documents)
+====================================================================
+Ask: "What is NovaTech's policy on bringing pets to the office?"
+
+CORRECT BEHAVIOUR:
+The assistant should say it does NOT know / this is not covered in the company documents.
+It must NOT invent a pet policy.
+
+Why it matters: this proves the assistant is honest and does not hallucinate. A good answer
+looks like: "I don't know based on the company documents."

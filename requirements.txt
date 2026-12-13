@@ -1,0 +1,22 @@
+fastapi
+uvicorn[standard]
+python-multipart
+openai
+chromadb
+celery
+redis
+pypdf
+python-docx
+pydantic-settings
+langfuse
+
+# Regular database (PostgreSQL)
+sqlalchemy
+psycopg[binary]
+
+# Multi-agent orchestration
+langgraph
+
+# Auth (login / signup / tokens)
+bcrypt
+pyjwt
