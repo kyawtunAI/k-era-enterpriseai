@@ -1,26 +1,138 @@
-# Enterprise Knowledge Assistant
+# K‑Era EnterpriseAI
 
-A self-serve, multi-agent AI assistant. A company uploads its documents, the system
-cleans and indexes them, and employees get trustworthy answers backed by real sources,
-with each company data kept fully separate.
+A **multi‑tenant enterprise AI workspace** — one private, secure place where a company can chat with its own documents, plan marketing campaigns, screen job applicants with AI, and run its day‑to‑day team operations (leave, messaging, events, announcements).
 
-**Stack:** OpenAI SDK (GPT + embeddings) - Chroma - FastAPI - Celery - Next.js - Langfuse.
+Built on a **100% free AI stack**: Groq LLM, local embeddings, Chroma vector search, and Neon Postgres.
 
-See [PROJECT_OUTLINE.md](PROJECT_OUTLINE.md) for the full design, features, and phase
-plan.
+<p>
+  <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-Python%203.11-009688">
+  <img alt="LangGraph" src="https://img.shields.io/badge/LangGraph-multi--agent-5A4FCF">
+  <img alt="Chroma" src="https://img.shields.io/badge/Vector%20DB-Chroma-FF6B6B">
+  <img alt="Postgres" src="https://img.shields.io/badge/DB-Neon%20Postgres-336791">
+  <img alt="Docker" src="https://img.shields.io/badge/Deploy-Docker%20%2B%20Railway-0B0D0E">
+</p>
 
-## Quick start (backend)
+---
 
+## ✨ Features
+
+| Module | What it does |
+|---|---|
+| 🤖 **Document AI Chat** | ChatGPT‑style assistant that answers from the company's own documents (RAG). Streaming replies, follow‑up questions, and **a source citation on every answer**. |
+| 📣 **Marketing AI** | A campaign planner that turns a short brief into a full strategy, plus a marketing research chat that **remembers the conversation**. |
+| 🧑‍💼 **AI Recruitment & ATS** | Post a role, share a public apply page, and let AI **score & rank** each applicant into an Applied → Screen → Interview → Offer pipeline. |
+| 📥 **Inbox** | Leave requests (submit → approve/deny), **real‑time 1:1 messaging** with live notifications, and company events with Yes/Maybe/No voting. |
+| 📰 **Company News** | A social‑style announcement feed with photos, trending tags, and pinned updates. |
+| 🔐 **Roles & Access** | Admin / HR / Marketing / Staff roles, enforced **server‑side**. Each company's data is fully isolated (multi‑tenant). |
+| 🛡️ **Safety** | A guardrail blocks unsafe input and a verifier checks every answer, so the assistant stays grounded in real documents. |
+
+---
+
+## 🏗️ Architecture
+
+```mermaid
+flowchart LR
+    U[Browser UI] -->|REST / SSE| API[FastAPI backend]
+
+    subgraph Backend
+        API --> AG[LangGraph multi-agent]
+        AG --> G1[Guardrail]
+        G1 --> ORC[Orchestrator]
+        ORC --> SP[Specialist / General agent]
+        SP --> VER[Verifier]
+        API --> RAG[Retrieval]
+    end
+
+    RAG -->|vector search| CH[(Chroma + local embeddings)]
+    SP -->|LLM calls| GROQ[(Groq API)]
+    API -->|SQL| PG[(Neon Postgres)]
+```
+
+**Request flow for a chat answer:** guardrail → orchestrator → specialist/general agent → verifier → streamed response, with sources retrieved from Chroma and all records stored in Postgres.
+
+---
+
+## 🧰 Tech stack
+
+- **Backend:** FastAPI (Python), served with Uvicorn
+- **Database:** PostgreSQL (Neon) via SQLAlchemy
+- **Vector search:** Chroma (persistent, local) + `all-MiniLM-L6-v2` embeddings (local, free — no API)
+- **LLM:** Groq (`openai/gpt-oss-20b`) via the OpenAI‑compatible SDK
+- **Agents:** LangGraph multi‑agent orchestration
+- **Auth:** JWT (PyJWT) + bcrypt password hashing
+- **Frontend:** single‑page vanilla JS + CSS (no framework), served by the backend
+- **Deploy:** Docker, hosted on Railway with a persistent volume
+
+---
+
+## 🚀 Run it locally
+
+**1. Create a virtual environment and install dependencies**
 ```bash
 python -m venv .venv
-.venv\Scripts\activate         # Windows
+.venv\Scripts\activate          # Windows  (use: source .venv/bin/activate on macOS/Linux)
 pip install -r requirements.txt
-copy .env.example .env         # then add your OpenAI key
+```
+
+**2. Configure your environment**
+```bash
+copy .env.example .env          # Windows  (use: cp on macOS/Linux)
+```
+Then open `.env` and fill in your keys (see the table below).
+
+**3. Start the server**
+```bash
 uvicorn backend.main:app --reload
 ```
 
-Open http://localhost:8000/health to check it runs.
+Open **http://localhost:8000** for the app, or **http://localhost:8000/health** to check it's running.
 
-## Build order
+### Environment variables
 
-Follow the phases in the outline: Phase 0 (upload + clean + store) first.
+| Variable | Required | Description |
+|---|:--:|---|
+| `GROQ_API_KEY` | ✅ | Free key from [console.groq.com](https://console.groq.com) |
+| `DATABASE_URL` | ✅ | Postgres connection string (e.g. a free [Neon](https://neon.tech) database) |
+| `JWT_SECRET` | ✅ | Long random string for signing login tokens |
+| `LLM_MODEL` | – | Defaults to `openai/gpt-oss-20b` |
+| `GROQ_BASE_URL` | – | Defaults to `https://api.groq.com/openai/v1` |
+| `CHROMA_PATH` / `RAW_FILES_PATH` | – | Where the vector index and uploads are stored |
+| `APP_BASE_URL` | – | Public URL (used for invite links) |
+| `SMTP_USER` / `SMTP_PASSWORD` / `SMTP_FROM` | – | Optional — enable invite emails |
+
+---
+
+## ☁️ Deployment
+
+The app ships with a `Dockerfile` and `railway.json` and deploys to **Railway** out of the box:
+
+1. Push the repo to GitHub and create a Railway project from it.
+2. Add a **persistent volume** mounted at `/app/data` (keeps uploads + the Chroma index across redeploys).
+3. Set the environment variables above in Railway.
+4. Generate a public domain — Railway injects `$PORT`, which the Dockerfile uses automatically.
+
+Postgres (Neon) and the LLM (Groq) are external managed services, so the container stays stateless apart from the mounted volume.
+
+---
+
+## 📁 Project structure
+
+```
+backend/
+  api/          # route handlers (chat, auth, jobs, marketing, inbox, news, …)
+  agents/       # LangGraph agents + the AI résumé scanner
+  ingestion/    # document extract → clean → chunk → embed → store
+  retrieval/    # vector search + reranking
+  guardrails/   # safety checks
+  auth/         # JWT + RBAC dependencies
+  models.py     # SQLAlchemy tables
+  main.py       # FastAPI entry point
+frontend/
+  index.html    # the full single-page app
+  apply.html    # public job application page
+Dockerfile · railway.json · requirements.txt
+```
+
+---
+
+> Built as a portfolio / "AI as a Service" project to demonstrate an end‑to‑end, production‑style AI application: RAG, multi‑agent orchestration, multi‑tenancy, role‑based access, and cloud deployment.
