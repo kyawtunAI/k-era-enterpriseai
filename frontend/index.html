@@ -1077,7 +1077,7 @@
             <h2 class="card-title" style="padding:14px 12px 4px;justify-content:space-between">Pending invitations <button class="ghost" onclick="loadInvites()">refresh</button></h2>
             <div class="table-wrap">
               <table class="dtable">
-                <thead><tr><th>Email</th><th>Role</th><th style="text-align:right">Status</th></tr></thead>
+                <thead><tr><th>Email</th><th>Role</th><th>Status</th><th style="text-align:right">Actions</th></tr></thead>
                 <tbody id="inviteRows"></tbody>
               </table>
             </div>
@@ -1633,6 +1633,11 @@
     // ---------- team ----------
     async function sendInvite() {
       const email = $("invEmail").value.trim(), role = $("invRole").value, box = $("inviteResult");
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+        box.hidden = false; box.className = "invite-link err";
+        box.textContent = "Please enter a valid email address.";
+        return;
+      }
       try {
         const d = await api("/auth/invite", { method:"POST", body:{ email, role }});
         const link = location.origin + "/?invite=" + d.invite_token;
@@ -1654,9 +1659,23 @@
         if ($("teamStatPending")) $("teamStatPending").textContent = pending;
         $("inviteRows").innerHTML = rows.map(i =>
           `<tr><td class="muted-sm">${escapeHtml(i.email)}</td><td><span class="tag ${i.role}">${i.role}</span></td>
-           <td style="text-align:right"><span class="tag ${cls(i.status)}">${i.status}</span></td></tr>`
-        ).join("") || `<tr><td colspan="3"><span class="muted-sm">No invitations yet.</span></td></tr>`;
+           <td><span class="tag ${cls(i.status)}">${i.status}</span></td>
+           <td style="text-align:right">${i.status === "pending"
+             ? `<button class="ghost" onclick="cancelInvite('${escapeHtml(i.email)}')">Cancel</button>`
+             : ""}</td></tr>`
+        ).join("") || `<tr><td colspan="4"><span class="muted-sm">No invitations yet.</span></td></tr>`;
       } catch {}
+    }
+    async function cancelInvite(email) {
+      const ok = await confirmModal(
+        `The invite for ${email} will be removed and its link will stop working.`,
+        { title: "Cancel invitation?", okText: "Cancel invite" }
+      );
+      if (!ok) return;
+      try {
+        await api("/auth/cancel-invite", { method:"POST", body:{ email }});
+        toast("Invitation cancelled"); loadInvites();
+      } catch(e){ toast(e.message); }
     }
     async function loadUsers() {
       try {

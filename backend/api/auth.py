@@ -139,6 +139,9 @@ def me(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
 # Roles a person can hold. "employee" is kept for backward compatibility (= staff).
 ASSIGNABLE_ROLES = ("admin", "hr", "marketing", "staff", "employee")
 
+# Basic email shape check (we can't verify an inbox exists — providers don't allow it).
+EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+
 
 class InviteReq(BaseModel):
     email: str
@@ -148,9 +151,17 @@ class InviteReq(BaseModel):
 @router.post("/invite")
 def invite(body: InviteReq, admin: User = Depends(require_admin), db: Session = Depends(get_db)):
     email = body.email.strip().lower()
+    if not EMAIL_RE.match(email):
+        raise HTTPException(status_code=400, detail="Please enter a valid email address")
     role = body.role if body.role in ASSIGNABLE_ROLES else "staff"
     if db.query(User).filter(User.email == email).first():
         raise HTTPException(status_code=400, detail="That email is already a user")
+    # Don't create a duplicate pending invite for the same email.
+    existing = db.query(Invite).filter(
+        Invite.tenant_id == admin.tenant_id, Invite.email == email, Invite.status == "pending"
+    ).first()
+    if existing:
+        raise HTTPException(status_code=400, detail="There's already a pending invite for that email")
 
     token = secrets.token_urlsafe(24)
     db.add(Invite(email=email, tenant_id=admin.tenant_id, role=role, token=token, status="pending"))
@@ -246,6 +257,24 @@ def list_invites(admin: User = Depends(require_admin), db: Session = Depends(get
     rows = (db.query(Invite).filter(Invite.tenant_id == admin.tenant_id)
             .order_by(Invite.created_at.desc()).all())
     return [{"email": i.email, "role": i.role, "status": i.status} for i in rows]
+
+
+# ---------- Cancel a pending invite (admin only) ----------
+class CancelInvite(BaseModel):
+    email: str
+
+
+@router.post("/cancel-invite")
+def cancel_invite(body: CancelInvite, admin: User = Depends(require_admin), db: Session = Depends(get_db)):
+    email = body.email.strip().lower()
+    inv = db.query(Invite).filter(
+        Invite.tenant_id == admin.tenant_id, Invite.email == email, Invite.status == "pending"
+    ).first()
+    if inv is None:
+        raise HTTPException(status_code=404, detail="No pending invite found for that email")
+    db.delete(inv)   # removes the row and invalidates its link
+    db.commit()
+    return {"email": email, "cancelled": True}
 
 
 # ---------- Promote / demote (admin only) ----------
