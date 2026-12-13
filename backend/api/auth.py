@@ -14,14 +14,41 @@ from fastapi.responses import HTMLResponse
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
+from google.oauth2 import id_token as google_id_token
+from google.auth.transport import requests as google_requests
+
 from backend.config import settings
 from backend.db import get_db
 from backend.models import Tenant, User, Invite
-from backend.auth.security import hash_password, verify_password, create_access_token
+from backend.auth.security import create_access_token
 from backend.auth.deps import get_current_user, require_admin
 from backend.email_util import send_email, email_configured
 
 router = APIRouter(prefix="/auth")
+
+
+def _verify_google(id_token_str: str) -> dict:
+    """Verify a Google ID token and return the verified profile (email, name, ...).
+
+    Raises if the token is invalid or the email is not verified by Google.
+    """
+    if not settings.google_client_id:
+        raise HTTPException(status_code=500, detail="Google sign-in is not configured on the server")
+    try:
+        info = google_id_token.verify_oauth2_token(
+            id_token_str, google_requests.Request(), settings.google_client_id
+        )
+    except Exception:
+        raise HTTPException(status_code=401, detail="Google sign-in failed. Please try again.")
+    if not info.get("email") or not info.get("email_verified"):
+        raise HTTPException(status_code=401, detail="Your Google email could not be verified")
+    return info
+
+
+@router.get("/config")
+def auth_config():
+    """Public: lets the web UI know which Google client to use."""
+    return {"google_client_id": settings.google_client_id}
 
 
 def _invite_email_html(company_name, role, inviter, accept_url, decline_url, code):
@@ -48,19 +75,21 @@ def _slug(name: str) -> str:
     return s or "company"
 
 
-# ---------- Register a company (you become admin) ----------
-class RegisterCompany(BaseModel):
+# ---------- Register a company (you become admin) — via Google ----------
+class GoogleRegister(BaseModel):
+    id_token: str
     company_name: str
     company_info: str = ""
-    email: str
-    password: str
 
 
-@router.post("/register-company")
-def register_company(body: RegisterCompany, db: Session = Depends(get_db)):
-    email = body.email.strip().lower()
+@router.post("/google/register-company")
+def google_register_company(body: GoogleRegister, db: Session = Depends(get_db)):
+    info = _verify_google(body.id_token)
+    email = info["email"].strip().lower()
+    if not body.company_name.strip():
+        raise HTTPException(status_code=400, detail="Company name is required")
     if db.query(User).filter(User.email == email).first():
-        raise HTTPException(status_code=400, detail="That email is already registered")
+        raise HTTPException(status_code=400, detail="That Google account is already registered")
 
     # Make a unique company id from the name.
     base = _slug(body.company_name)
@@ -69,29 +98,31 @@ def register_company(body: RegisterCompany, db: Session = Depends(get_db)):
         n += 1
         tenant_id = f"{base}-{n}"
 
-    db.add(Tenant(id=tenant_id, name=body.company_name, info=body.company_info))
+    db.add(Tenant(id=tenant_id, name=body.company_name.strip(), info=body.company_info))
     db.flush()
-    user = User(email=email, password_hash=hash_password(body.password),
-                tenant_id=tenant_id, role="admin")
+    user = User(email=email, password_hash="", tenant_id=tenant_id, role="admin")
     db.add(user)
     db.commit()
     db.refresh(user)
     return {"token": create_access_token(user.id), "role": "admin",
-            "tenant_id": tenant_id, "company_name": body.company_name}
+            "tenant_id": tenant_id, "company_name": body.company_name.strip()}
 
 
-# ---------- Log in ----------
-class Login(BaseModel):
-    email: str
-    password: str
+# ---------- Log in — via Google ----------
+class GoogleLogin(BaseModel):
+    id_token: str
 
 
-@router.post("/login")
-def login(body: Login, db: Session = Depends(get_db)):
-    email = body.email.strip().lower()
+@router.post("/google/login")
+def google_login(body: GoogleLogin, db: Session = Depends(get_db)):
+    info = _verify_google(body.id_token)
+    email = info["email"].strip().lower()
     user = db.query(User).filter(User.email == email).first()
-    if not user or not verify_password(body.password, user.password_hash):
-        raise HTTPException(status_code=401, detail="Wrong email or password")
+    if not user:
+        raise HTTPException(
+            status_code=404,
+            detail="No account for this Google email. Ask your admin for an invite, or register a company.",
+        )
     return {"token": create_access_token(user.id), "role": user.role,
             "tenant_id": user.tenant_id}
 
@@ -147,22 +178,31 @@ def invite_info(token: str, db: Session = Depends(get_db)):
             "company_name": tenant.name if tenant else inv.tenant_id}
 
 
-# ---------- Accept an invite (create your account) ----------
-class AcceptReq(BaseModel):
-    token: str
-    password: str
+# ---------- Accept an invite (create your account) — via Google ----------
+class GoogleAccept(BaseModel):
+    id_token: str
+    token: str   # the invite token
 
 
-@router.post("/accept-invite")
-def accept_invite(body: AcceptReq, db: Session = Depends(get_db)):
+@router.post("/google/accept-invite")
+def google_accept_invite(body: GoogleAccept, db: Session = Depends(get_db)):
+    info = _verify_google(body.id_token)
+    email = info["email"].strip().lower()
+
     inv = db.query(Invite).filter(Invite.token == body.token, Invite.status == "pending").first()
     if inv is None:
         raise HTTPException(status_code=400, detail="Invalid, used, or declined invite")
-    if db.query(User).filter(User.email == inv.email).first():
-        raise HTTPException(status_code=400, detail="Email already registered")
 
-    user = User(email=inv.email, password_hash=hash_password(body.password),
-                tenant_id=inv.tenant_id, role=inv.role)
+    # SECURITY: the signed-in Google email must match the invited email.
+    if email != inv.email.strip().lower():
+        raise HTTPException(
+            status_code=403,
+            detail=f"This invite is for {inv.email}. Please sign in with that Google account.",
+        )
+    if db.query(User).filter(User.email == email).first():
+        raise HTTPException(status_code=400, detail="That Google account is already registered")
+
+    user = User(email=email, password_hash="", tenant_id=inv.tenant_id, role=inv.role)
     db.add(user)
     inv.accepted = True
     inv.status = "accepted"

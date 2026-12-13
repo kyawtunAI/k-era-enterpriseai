@@ -27,6 +27,9 @@ class Settings(BaseSettings):
     jwt_secret: str = "dev-secret-change-me"
     jwt_expire_minutes: int = 1440   # 24 hours
 
+    # ---- Google Sign-In (real identity; no passwords) ----
+    google_client_id: str = ""   # OAuth 2.0 Web client ID from Google Cloud Console
+
     # ---- Email (for sending invitations; Gmail SMTP works) ----
     smtp_host: str = "smtp.gmail.com"
     smtp_port: int = 587

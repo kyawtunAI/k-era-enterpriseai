@@ -7,6 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
     :root {
       --brand:#B45309; --brand-700:#92400E; --brand-50:#FDF4E3;
@@ -184,6 +185,7 @@
     .sources { margin-top:10px; font-size:12.5px; color:var(--muted); }
 
     .file-row { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+    .gbtn-wrap { display:flex; justify-content:center; margin-top:4px; min-height:44px; }
     .invite-link { font-size:12px; word-break:break-all; background:#F8FAFC; border:1px solid var(--border);
       border-radius:9px; padding:12px; margin-top:12px; color:var(--text); }
 
@@ -627,9 +629,8 @@
       </div>
 
       <div id="paneLogin">
-        <label class="label">Email</label><input id="loginEmail" type="email" />
-        <label class="label">Password</label><input id="loginPass" type="password" />
-        <button class="btn" style="width:100%;margin-top:18px" onclick="doLogin()">Log in</button>
+        <p class="muted-sm" style="margin:-4px 0 14px">Sign in with your Google account to access your workspace.</p>
+        <div id="gbtnLogin" class="gbtn-wrap"></div>
         <div class="hint" id="loginHint"></div>
       </div>
 
@@ -637,17 +638,16 @@
         <p class="muted-sm" style="margin:-4px 0 6px">You'll become the admin (owner) of this company.</p>
         <label class="label">Company name</label><input id="regCompany" type="text" />
         <label class="label">Company info (optional)</label><input id="regInfo" type="text" />
-        <label class="label">Your email</label><input id="regEmail" type="email" />
-        <label class="label">Password</label><input id="regPass" type="password" />
-        <button class="btn" style="width:100%;margin-top:18px" onclick="doRegister()">Register company</button>
+        <p class="muted-sm" style="margin:14px 0 10px">Then continue with Google — that becomes your admin login.</p>
+        <div id="gbtnRegister" class="gbtn-wrap"></div>
         <div class="hint" id="regHint"></div>
       </div>
 
       <div id="paneInvite" hidden>
         <label class="label">Invite code</label><input id="invToken" type="text" placeholder="paste the invite code" />
         <div class="hint" id="invWho"></div>
-        <label class="label">Choose a password</label><input id="invPass" type="password" />
-        <button class="btn" style="width:100%;margin-top:18px" onclick="doAccept()">Join company</button>
+        <p class="muted-sm" style="margin:14px 0 10px">Sign in with the Google account that was invited.</p>
+        <div id="gbtnInvite" class="gbtn-wrap"></div>
         <div class="hint" id="invHint"></div>
       </div>
     </div>
@@ -1238,30 +1238,56 @@
       return data;
     }
 
-    // ---------- auth ----------
+    // ---------- auth (Google Sign-In) ----------
     const cap = (s) => s[0].toUpperCase() + s.slice(1);
+    let authMode = "login";
     function showTab(name) {
+      authMode = name;
       ["login","register","invite"].forEach(n => {
         $("pane"+cap(n)).hidden = (n !== name);
         $("tab"+cap(n)).classList.toggle("active", n === name);
       });
     }
-    async function doLogin() {
-      try { const d = await api("/auth/login", { method:"POST", body:{ email:$("loginEmail").value.trim(), password:$("loginPass").value }});
-        setToken(d.token); await start(); }
-      catch(e){ $("loginHint").className="hint err"; $("loginHint").textContent=e.message; }
+    function setHint(id, msg, cls){ const el = $(id); if (el){ el.className = "hint " + (cls||""); el.textContent = msg; } }
+
+    let _gClientId = null;
+    async function loadGoogle() {
+      try { const cfg = await api("/auth/config"); _gClientId = cfg.google_client_id || null; }
+      catch { _gClientId = null; }
+      if (!_gClientId) { setHint("loginHint", "Google sign-in isn't configured yet.", "err"); return; }
+      renderGoogleButtons();
     }
-    async function doRegister() {
-      try { const d = await api("/auth/register-company", { method:"POST", body:{
-          company_name:$("regCompany").value.trim(), company_info:$("regInfo").value.trim(),
-          email:$("regEmail").value.trim(), password:$("regPass").value }});
-        setToken(d.token); await start(); }
-      catch(e){ $("regHint").className="hint err"; $("regHint").textContent=e.message; }
+    function renderGoogleButtons() {
+      if (!_gClientId) return;
+      if (!(window.google && google.accounts && google.accounts.id)) {
+        return setTimeout(renderGoogleButtons, 200);   // wait for the Google script to load
+      }
+      google.accounts.id.initialize({ client_id: _gClientId, callback: onGoogleCredential });
+      [["gbtnLogin","signin_with"], ["gbtnRegister","signup_with"], ["gbtnInvite","continue_with"]].forEach(([id, text]) => {
+        const el = $(id);
+        if (el) { el.innerHTML = ""; google.accounts.id.renderButton(el, { theme:"filled_black", size:"large", shape:"pill", width:300, text }); }
+      });
     }
-    async function doAccept() {
-      try { const d = await api("/auth/accept-invite", { method:"POST", body:{ token:$("invToken").value.trim(), password:$("invPass").value }});
-        setToken(d.token); await start(); }
-      catch(e){ $("invHint").className="hint err"; $("invHint").textContent=e.message; }
+    async function onGoogleCredential(resp) {
+      const idt = resp && resp.credential; if (!idt) return;
+      try {
+        let d;
+        if (authMode === "register") {
+          const company = $("regCompany").value.trim();
+          if (!company) return setHint("regHint", "Enter your company name first.", "err");
+          d = await api("/auth/google/register-company", { method:"POST", body:{ id_token: idt, company_name: company, company_info: $("regInfo").value.trim() }});
+        } else if (authMode === "invite") {
+          const t = $("invToken").value.trim();
+          if (!t) return setHint("invHint", "Paste your invite code first.", "err");
+          d = await api("/auth/google/accept-invite", { method:"POST", body:{ id_token: idt, token: t }});
+        } else {
+          d = await api("/auth/google/login", { method:"POST", body:{ id_token: idt }});
+        }
+        setToken(d.token); await start();
+      } catch(e) {
+        const h = authMode === "register" ? "regHint" : authMode === "invite" ? "invHint" : "loginHint";
+        setHint(h, e.message, "err");
+      }
     }
     async function previewInvite() {
       const t = $("invToken").value.trim(); $("invWho").textContent = ""; if (!t) return;
@@ -1613,7 +1639,7 @@
         box.hidden = false; box.className = "invite-link";
         box.innerHTML = (d.emailed
           ? `✅ Invitation email sent to <b>${escapeHtml(d.email)}</b> (${d.role}).`
-          : `Invite created for <b>${escapeHtml(d.email)}</b> (${d.role}). Email isn't set up, so share this link:`)
+          : `✅ Invite link ready for <b>${escapeHtml(d.email)}</b> (${d.role}). Share this link — they must sign in with that exact Google account to join:`)
           + `<br>${link}`;
         toast(d.emailed ? "Invitation email sent" : "Invite link created");
         $("invEmail").value = ""; loadInvites();
@@ -2125,6 +2151,7 @@
     // ---------- init ----------
     (function init() {
       $("invToken").addEventListener("blur", previewInvite);
+      loadGoogle();
       const invite = new URLSearchParams(location.search).get("invite");
       if (invite) { showAuthView(); showTab("invite"); $("invToken").value = invite; previewInvite(); return; }
       if (token()) start(); else showLanding();

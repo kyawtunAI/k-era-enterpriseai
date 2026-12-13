@@ -20,3 +20,4 @@ langgraph
 # Auth (login / signup / tokens)
 bcrypt
 pyjwt
+google-auth
