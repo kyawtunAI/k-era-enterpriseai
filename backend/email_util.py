@@ -102,12 +102,16 @@ def delivery_suppressed(to: str) -> str | None:
     return "EMAIL_ENABLED is unset outside production"
 
 
-def send_email(to: str, subject: str, html: str, text: str | None = None) -> bool:
+def send_email(to: str, subject: str, html: str, text: str | None = None,
+               reply_to: str | None = None) -> bool:
     """Send an HTML email. Returns True if sent, False if skipped or if sending failed.
 
     Does not open an SMTP connection when delivery is suppressed. The log line
     records the recipient and the reason only — never the message body, which
     for invites contains the accept link.
+
+    `reply_to` lets replies go to a real person (e.g. the inviting admin) even
+    though the message is sent from a no-reply/platform address.
     """
     if not email_configured():
         return False
@@ -121,6 +125,8 @@ def send_email(to: str, subject: str, html: str, text: str | None = None) -> boo
     msg["Subject"] = subject
     msg["From"] = settings.smtp_from or settings.smtp_user
     msg["To"] = to
+    if reply_to:
+        msg["Reply-To"] = reply_to
     msg.set_content(text or "Please view this message in an HTML-capable email client.")
     msg.add_alternative(html, subtype="html")
 
