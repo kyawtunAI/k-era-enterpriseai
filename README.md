@@ -99,6 +99,14 @@ Open **http://localhost:8000** for the app, or **http://localhost:8000/health** 
 | `CHROMA_PATH` / `RAW_FILES_PATH` | – | Where the vector index and uploads are stored |
 | `APP_BASE_URL` | – | Public URL (used for invite links) |
 | `SMTP_USER` / `SMTP_PASSWORD` / `SMTP_FROM` | – | Optional — enable invite emails |
+| `EMAIL_ENABLED` | – | `false` locally (see `.env.example`) so dev and test runs never open SMTP. Leave unset on Railway (`RAILWAY_ENVIRONMENT_NAME` marks the deploy) so production still emails real recipients. `true` forces sending. Reserved test domains (`example.com`, `.test`, `.invalid`, `.example`, `.localhost`) are always skipped. |
+
+### Tests
+
+```bash
+pip install -r requirements-dev.txt
+pytest
+```
 
 ---
 

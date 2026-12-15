@@ -36,6 +36,11 @@ class Settings(BaseSettings):
     smtp_user: str = ""          # your Gmail address
     smtp_password: str = ""      # a Gmail "App Password" (not your normal password)
     smtp_from: str = ""          # optional; defaults to smtp_user
+    # "" / "auto" = send only from a hosted production deploy (local and tests stay off).
+    # "true" forces sending wherever SMTP is configured. "false" never opens SMTP.
+    # Kept as a string so an empty value means "auto" rather than a boolean default.
+    # Reserved test domains are never mailed; see backend.email_util.
+    email_enabled: str = ""
     app_base_url: str = "http://localhost:8000"   # used to build accept/decline links
 
     # Load from .env; ignore any extra keys (e.g. Celery/Langfuse) we don't read here.
