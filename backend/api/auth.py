@@ -173,6 +173,8 @@ def invite(body: InviteReq, admin: User = Depends(require_admin), db: Session = 
     accept_url = f"{settings.app_base_url}/?invite={token}"
     decline_url = f"{settings.app_base_url}/auth/decline/{token}"
     html = _invite_email_html(company_name, role, admin.email, accept_url, decline_url, token)
+    # send_email opens SMTP only for an allowed production recipient. Local and
+    # test runs, and reserved test domains, get emailed=False and the link below.
     emailed = send_email(email, f"Invitation to join {company_name}", html)
 
     return {"email": email, "role": role, "invite_token": token,

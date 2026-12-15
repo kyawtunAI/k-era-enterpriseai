@@ -1,21 +1,120 @@
 """Send emails via SMTP (e.g. Gmail).
 
-If SMTP isn't configured in .env, `send_email` returns False and the app falls back to
-just showing the invite link (so nothing breaks without email set up).
+`send_email` returns False, and the invite API falls back to showing the link, when:
+
+- SMTP is not configured
+- delivery is off (EMAIL_ENABLED=false, or unset outside a production deploy)
+- the recipient is missing or on a reserved test domain
+
+Local and test runs must not open a real SMTP connection. Production invites to
+real addresses still send. Reserved domains are skipped even in production.
 """
+import logging
+import os
 import smtplib
 from email.message import EmailMessage
 
 from backend.config import settings
+
+logger = logging.getLogger(__name__)
+
+# RFC 2606 / 6761 names. These are not routable inboxes.
+_RESERVED_DOMAINS = frozenset({"example.com", "example.net", "example.org"})
+_RESERVED_SUFFIXES = (".test", ".invalid", ".example", ".localhost")
+
+_ON = frozenset({"1", "true", "yes", "on"})
+_OFF = frozenset({"0", "false", "no", "off"})
 
 
 def email_configured() -> bool:
     return bool(settings.smtp_user and settings.smtp_password)
 
 
+def _domain_of(address: str) -> str:
+    raw = (address or "").strip().lower()
+    if "<" in raw and ">" in raw:
+        raw = raw.split("<", 1)[1].split(">", 1)[0].strip()
+    if "@" not in raw:
+        return ""
+    return raw.rsplit("@", 1)[1].strip().rstrip(".")
+
+
+def is_reserved_test_address(address: str) -> bool:
+    """True for example.com/.net/.org (and subdomains) and the .test, .invalid, .example, .localhost TLDs."""
+    domain = _domain_of(address)
+    if not domain:
+        return False
+    if domain in _RESERVED_DOMAINS or any(domain.endswith("." + item) for item in _RESERVED_DOMAINS):
+        return True
+    for suffix in _RESERVED_SUFFIXES:
+        label = suffix[1:]
+        if domain == label or domain.endswith(suffix):
+            return True
+    return False
+
+
+# Railway injects these into every deployment. RAILWAY_ENVIRONMENT itself is
+# not one of them; older notes sometimes use that name, so it is accepted too.
+_RAILWAY_MARKERS = (
+    "RAILWAY_ENVIRONMENT_NAME",
+    "RAILWAY_ENVIRONMENT_ID",
+    "RAILWAY_PROJECT_ID",
+    "RAILWAY_ENVIRONMENT",
+)
+
+
+def _hosted_production() -> bool:
+    """True on a hosted production deploy.
+
+    A Railway service gets RAILWAY_ENVIRONMENT_NAME (and the project id) with
+    no extra configuration, so an existing production deploy keeps sending
+    when EMAIL_ENABLED is unset. Any other host can set ENVIRONMENT or
+    APP_ENV to production / prod, or set EMAIL_ENABLED=true. A preview or
+    staging deploy that copied the SMTP credentials sets EMAIL_ENABLED=false.
+    """
+    for name in _RAILWAY_MARKERS:
+        if os.environ.get(name, "").strip():
+            return True
+    env = (os.environ.get("ENVIRONMENT") or os.environ.get("APP_ENV") or "").strip().lower()
+    return env in {"production", "prod"}
+
+
+def delivery_suppressed(to: str) -> str | None:
+    """Why this recipient must not be mailed, or None when a real send is allowed.
+
+    Reserved test domains are always suppressed, including in production.
+    An explicit EMAIL_ENABLED value wins over the production auto-detect.
+    """
+    if not _domain_of(to):
+        return "invalid recipient"
+    if is_reserved_test_address(to):
+        return "reserved test domain"
+
+    raw = (settings.email_enabled or "").strip().lower()
+    if raw in _OFF:
+        return "EMAIL_ENABLED is false"
+    if raw in _ON:
+        return None
+    if raw not in {"", "auto"}:
+        return "EMAIL_ENABLED is not a recognized value"
+    if _hosted_production():
+        return None
+    return "EMAIL_ENABLED is unset outside production"
+
+
 def send_email(to: str, subject: str, html: str, text: str | None = None) -> bool:
-    """Send an HTML email. Returns True if sent, False if not configured / failed."""
+    """Send an HTML email. Returns True if sent, False if skipped or if sending failed.
+
+    Does not open an SMTP connection when delivery is suppressed. The log line
+    records the recipient and the reason only — never the message body, which
+    for invites contains the accept link.
+    """
     if not email_configured():
+        return False
+
+    reason = delivery_suppressed(to)
+    if reason:
+        logger.warning("Skipped email to %s (%s)", to, reason)
         return False
 
     msg = EmailMessage()
