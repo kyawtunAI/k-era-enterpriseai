@@ -279,6 +279,65 @@ def cancel_invite(body: CancelInvite, admin: User = Depends(require_admin), db: 
     return {"email": email, "cancelled": True}
 
 
+# ---------- Email diagnostics (admin only) ----------
+class EmailTest(BaseModel):
+    to: str
+
+
+@router.post("/email-test")
+def email_test(body: EmailTest, admin: User = Depends(require_admin)):
+    """Admin-only: try a real send and return exactly what happened (for debugging)."""
+    import json as _json
+    import urllib.error as _urlerr
+    import urllib.request as _urlreq
+    import backend.email_util as eu
+
+    to = body.to.strip().lower()
+    info = {
+        "to": to,
+        "configured": eu.email_configured(),
+        "smtp_host": settings.smtp_host,
+        "smtp_from": settings.smtp_from,
+        "smtp_user": settings.smtp_user,
+        "smtp_password_set": bool(settings.smtp_password),
+        "uses_resend_api": "resend.com" in (settings.smtp_host or "").lower(),
+        "production_detected": eu._hosted_production(),
+        "email_enabled": settings.email_enabled or "(unset)",
+        "suppressed": eu.delivery_suppressed(to),
+    }
+    if not info["configured"]:
+        info["result"] = "NOT CONFIGURED — SMTP_USER / SMTP_PASSWORD missing"
+        return info
+    if info["suppressed"]:
+        info["result"] = f"SUPPRESSED — {info['suppressed']}"
+        return info
+
+    from_addr = settings.smtp_from or settings.smtp_user
+    if info["uses_resend_api"]:
+        payload = {"from": from_addr, "to": [to],
+                   "subject": "K-Era EnterpriseAI — test email",
+                   "html": "<p>Test email from K-Era EnterpriseAI. If you got this, email works! 🎉</p>"}
+        req = _urlreq.Request("https://api.resend.com/emails",
+                              data=_json.dumps(payload).encode("utf-8"),
+                              headers={"Authorization": f"Bearer {settings.smtp_password}",
+                                       "Content-Type": "application/json"}, method="POST")
+        try:
+            with _urlreq.urlopen(req, timeout=20) as r:
+                info["result"] = f"SENT ✅ (HTTP {r.status})"
+                info["response"] = r.read().decode("utf-8", "ignore")[:400]
+        except _urlerr.HTTPError as e:
+            info["result"] = f"FAILED — HTTP {e.code}"
+            info["response"] = e.read().decode("utf-8", "ignore")[:400]
+        except Exception as e:
+            info["result"] = f"FAILED — {e.__class__.__name__}: {e}"
+        return info
+
+    ok = send_email(to, "K-Era EnterpriseAI — test email",
+                    "<p>Test email from K-Era EnterpriseAI.</p>", reply_to=admin.email)
+    info["result"] = "SENT ✅" if ok else "FAILED (see server logs)"
+    return info
+
+
 # ---------- Promote / demote (admin only) ----------
 class SetRole(BaseModel):
     email: str
