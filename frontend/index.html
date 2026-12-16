@@ -1694,6 +1694,17 @@
         toast("Invitation cancelled"); loadInvites();
       } catch(e){ toast(e.message); }
     }
+    async function testEmail() {
+      const to = ($("emailTestTo").value || "").trim();
+      const box = $("emailTestResult");
+      if (!to) { toast("Enter an email to test"); return; }
+      box.hidden = false;
+      box.textContent = "Sending test email…";
+      try {
+        const d = await api("/auth/email-test", { method:"POST", body:{ to }});
+        box.textContent = JSON.stringify(d, null, 2);
+      } catch(e){ box.textContent = "Error: " + e.message; }
+    }
     async function loadUsers() {
       try {
         const users = await api("/auth/users");
