@@ -114,7 +114,14 @@ def _send_via_resend_api(to: str, subject: str, html: str,
     req = urllib.request.Request(
         "https://api.resend.com/emails",
         data=json.dumps(payload).encode("utf-8"),
-        headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+        headers={
+            "Authorization": f"Bearer {api_key}",
+            "Content-Type": "application/json",
+            # Resend's API is behind Cloudflare, which blocks the default
+            # Python-urllib user-agent as a bot (403, error code 1010).
+            "User-Agent": "K-Era-EnterpriseAI/1.0",
+            "Accept": "application/json",
+        },
         method="POST",
     )
     try:

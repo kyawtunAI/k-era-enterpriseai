@@ -320,7 +320,9 @@ def email_test(body: EmailTest, admin: User = Depends(require_admin)):
         req = _urlreq.Request("https://api.resend.com/emails",
                               data=_json.dumps(payload).encode("utf-8"),
                               headers={"Authorization": f"Bearer {settings.smtp_password}",
-                                       "Content-Type": "application/json"}, method="POST")
+                                       "Content-Type": "application/json",
+                                       "User-Agent": "K-Era-EnterpriseAI/1.0",
+                                       "Accept": "application/json"}, method="POST")
         try:
             with _urlreq.urlopen(req, timeout=20) as r:
                 info["result"] = f"SENT ✅ (HTTP {r.status})"
