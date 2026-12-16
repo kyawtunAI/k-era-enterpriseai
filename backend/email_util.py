@@ -9,9 +9,12 @@
 Local and test runs must not open a real SMTP connection. Production invites to
 real addresses still send. Reserved domains are skipped even in production.
 """
+import json
 import logging
 import os
 import smtplib
+import urllib.error
+import urllib.request
 from email.message import EmailMessage
 
 from backend.config import settings
@@ -102,13 +105,40 @@ def delivery_suppressed(to: str) -> str | None:
     return "EMAIL_ENABLED is unset outside production"
 
 
+def _send_via_resend_api(to: str, subject: str, html: str,
+                         from_addr: str, reply_to: str | None, api_key: str) -> bool:
+    """Send through Resend's HTTPS API (port 443) — avoids SMTP port blocking."""
+    payload = {"from": from_addr, "to": [to], "subject": subject, "html": html}
+    if reply_to:
+        payload["reply_to"] = reply_to
+    req = urllib.request.Request(
+        "https://api.resend.com/emails",
+        data=json.dumps(payload).encode("utf-8"),
+        headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=20):
+            pass
+        logger.info("Email sent to %s via Resend API", to)
+        return True
+    except urllib.error.HTTPError as e:
+        detail = e.read().decode("utf-8", "ignore")[:300]
+        logger.warning("Resend API send to %s failed: HTTP %s: %s", to, e.code, detail)
+        return False
+    except Exception as e:
+        logger.warning("Resend API send to %s failed: %s: %s", to, e.__class__.__name__, e)
+        return False
+
+
 def send_email(to: str, subject: str, html: str, text: str | None = None,
                reply_to: str | None = None) -> bool:
     """Send an HTML email. Returns True if sent, False if skipped or if sending failed.
 
-    Does not open an SMTP connection when delivery is suppressed. The log line
-    records the recipient and the reason only — never the message body, which
-    for invites contains the accept link.
+    Uses Resend's HTTPS API when SMTP_HOST points at Resend (avoids blocked SMTP
+    ports); otherwise falls back to a normal SMTP connection. Does not send when
+    delivery is suppressed. The log line records the recipient and reason only —
+    never the message body, which for invites contains the accept link.
 
     `reply_to` lets replies go to a real person (e.g. the inviting admin) even
     though the message is sent from a no-reply/platform address.
@@ -120,6 +150,11 @@ def send_email(to: str, subject: str, html: str, text: str | None = None,
     if reason:
         logger.warning("Skipped email to %s (%s)", to, reason)
         return False
+
+    from_addr = settings.smtp_from or settings.smtp_user
+    # Resend: use the HTTPS API with the API key (stored in SMTP_PASSWORD).
+    if "resend.com" in (settings.smtp_host or "").lower():
+        return _send_via_resend_api(to, subject, html, from_addr, reply_to, settings.smtp_password)
 
     msg = EmailMessage()
     msg["Subject"] = subject
