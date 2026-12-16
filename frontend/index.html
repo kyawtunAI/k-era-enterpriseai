@@ -1063,16 +1063,6 @@
             <div class="invite-link" id="inviteResult" hidden></div>
           </div>
 
-          <div class="card admin-only">
-            <h2 class="card-title">Email diagnostics</h2>
-            <p class="card-sub">Send a test email to check your Resend / SMTP setup. Use a real inbox you can open.</p>
-            <div style="display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap">
-              <div style="flex:2;min-width:220px"><label class="label">Send test email to</label><input id="emailTestTo" type="email" placeholder="you@gmail.com" /></div>
-              <button class="btn-sec" onclick="testEmail()">Send test</button>
-            </div>
-            <pre id="emailTestResult" style="white-space:pre-wrap;word-break:break-word;font-size:12px;background:#F8FAFC;border:1px solid var(--border);border-radius:9px;padding:12px;margin-top:12px" hidden></pre>
-          </div>
-
           <div class="card table-card">
             <h2 class="card-title" style="padding:14px 12px 4px">Member directory &amp; permissions</h2>
             <div class="table-wrap">
@@ -1693,17 +1683,6 @@
         await api("/auth/cancel-invite", { method:"POST", body:{ email }});
         toast("Invitation cancelled"); loadInvites();
       } catch(e){ toast(e.message); }
-    }
-    async function testEmail() {
-      const to = ($("emailTestTo").value || "").trim();
-      const box = $("emailTestResult");
-      if (!to) { toast("Enter an email to test"); return; }
-      box.hidden = false;
-      box.textContent = "Sending test email…";
-      try {
-        const d = await api("/auth/email-test", { method:"POST", body:{ to }});
-        box.textContent = JSON.stringify(d, null, 2);
-      } catch(e){ box.textContent = "Error: " + e.message; }
     }
     async function loadUsers() {
       try {
