@@ -135,6 +135,9 @@ def send_email(to: str, subject: str, html: str, text: str | None = None,
             server.starttls()
             server.login(settings.smtp_user, settings.smtp_password)
             server.send_message(msg)
+        logger.info("Email sent to %s via %s", to, settings.smtp_host)
         return True
-    except Exception:
+    except Exception as e:
+        # Log the real reason (SMTP auth, unverified domain, etc.) without the body.
+        logger.warning("SMTP send to %s failed: %s: %s", to, e.__class__.__name__, e)
         return False
